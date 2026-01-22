@@ -99,6 +99,41 @@ Exit command.
 
 **If no existing code detected OR codebase already mapped:** Continue to Phase 3.
 
+## Phase 2.5: Load User Guides
+
+Check for user-provided context files:
+
+```bash
+ls docs/guides/*.md 2>/dev/null | head -20
+```
+
+**If guides exist:**
+
+Read each markdown file in `docs/guides/`:
+- Extract key context, requirements, constraints
+- Note technical specifications, API docs, or integration guides
+- Identify user research, personas, or competitor analysis
+- Note architecture constraints or decisions
+
+**Use guides during questioning:**
+- Reference specific guides when asking clarifying questions
+- Use guide content to inform what questions to ask
+- Cross-reference user responses with guide content
+- If guides conflict with user responses, ask about the discrepancy
+
+**Present guide summary (if guides exist):**
+
+```
+Found [N] guide files in docs/guides/:
+- [filename1.md] — [brief description]
+- [filename2.md] — [brief description]
+...
+
+Using these as context during questioning...
+```
+
+**If no guides exist:** Continue to Phase 3.
+
 ## Phase 3: Deep Questioning
 
 **Display stage banner:**
@@ -919,7 +954,54 @@ EOF
 )"
 ```
 
-## Phase 10: Done
+## Phase 10: Gas Town Handoff (Optional)
+
+**Load handoff workflow:**
+@~/.claude/get-shit-done/workflows/gastown-handoff.md
+
+**Check if Gas Town is available:**
+
+```bash
+# Check multiple locations (PATH, common Go bin locations)
+if command -v gt > /dev/null 2>&1 || [ -f "$HOME/go/bin/gt" ] || [ -f "/usr/local/go/bin/gt" ]; then
+  echo "available"
+else
+  echo "not_available"
+fi
+```
+
+**If Gas Town is available:**
+
+Use AskUserQuestion:
+- header: "Gas Town Integration"
+- question: "Hand off planning artifacts to The Mayor for multi-agent execution?"
+- options:
+  - "Yes, hand off to Mayor" — Package artifacts, then run gt mayor attach
+  - "Yes, autopilot (unattended)" — Package artifacts and auto-start Mayor
+  - "No, continue with GSD" — Proceed to /gsd:plan-phase 1
+
+**If "Yes, hand off to Mayor":**
+
+Execute gastown-handoff.md workflow with mode=interactive:
+- Package all planning artifacts into GASTOWN-HANDOFF.md
+- Create Gas Town convoy (with beads if formula exists)
+- Notify Mayor
+- Present completion with option to start Mayor session
+
+**If "Yes, autopilot (unattended)":**
+
+Execute gastown-handoff.md workflow with mode=autopilot:
+- Package all planning artifacts into GASTOWN-HANDOFF.md
+- Create Gas Town convoy (with beads if formula exists)
+- Send handoff to Mayor as task
+- Auto-start Mayor session (gt mayor start)
+- Present autopilot completion status
+
+**If "No, continue with GSD":** Continue to Phase 11 (Done).
+
+**If Gas Town is not available:** Skip handoff silently and continue to Phase 11 (Done).
+
+## Phase 11: Done
 
 Present completion with next steps:
 
@@ -954,6 +1036,7 @@ Present completion with next steps:
 
 **Also available:**
 - `/gsd:plan-phase 1` — skip discussion, plan directly
+- `gt mayor attach` — start Mayor session (if handoff completed)
 
 ───────────────────────────────────────────────────────────────
 ```
@@ -995,7 +1078,9 @@ Present completion with next steps:
 - [ ] ROADMAP.md created with phases, requirement mappings, success criteria
 - [ ] STATE.md initialized
 - [ ] REQUIREMENTS.md traceability updated
-- [ ] User knows next step is `/gsd:discuss-phase 1`
+- [ ] User guides loaded (if docs/guides/ exists)
+- [ ] Gas Town handoff offered (if gt available)
+- [ ] User knows next step is `/gsd:discuss-phase 1` or `gt mayor attach`
 
 **Atomic commits:** Each phase commits its artifacts immediately. If context is lost, artifacts persist.
 

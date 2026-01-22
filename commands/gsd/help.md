@@ -21,9 +21,10 @@ Output ONLY the reference content below. Do NOT add:
 
 ## Quick Start
 
-1. `/gsd:new-project` - Initialize project (includes research, requirements, roadmap)
-2. `/gsd:plan-phase 1` - Create detailed plan for first phase
-3. `/gsd:execute-phase 1` - Execute the phase
+1. `/gsd:setup` - Scaffold project directory with guides folder (optional)
+2. `/gsd:new-project` - Initialize project (includes research, requirements, roadmap)
+3. `/gsd:plan-phase 1` - Create detailed plan for first phase
+4. `/gsd:execute-phase 1` - Execute the phase
 
 ## Staying Updated
 
@@ -47,6 +48,19 @@ npx get-shit-done-cc@latest
 
 ### Project Initialization
 
+**`/gsd:setup`**
+Scaffold project directory structure before planning begins.
+
+Creates:
+- `docs/guides/` folder for research files, PRDs, and context documents
+- `docs/guides/README.md` with usage instructions
+- `.gitignore` with sensible defaults (if missing)
+- Initializes git repo (if not present)
+
+Add your markdown research files to `docs/guides/`, then run `/gsd:new-project`. GSD will read these files as context during the planning phase.
+
+Usage: `/gsd:setup`
+
 **`/gsd:new-project`**
 Initialize new project through unified flow.
 
@@ -65,6 +79,22 @@ Creates all `.planning/` artifacts:
 - `STATE.md` — project memory
 
 Usage: `/gsd:new-project`
+
+**Gas Town Integration:**
+
+After roadmap creation, GSD can hand off planning artifacts to Gas Town's Mayor for multi-agent orchestration.
+
+If Gas Town (`gt`) is installed and available:
+- After `/gsd:new-project` or `/gsd:new-milestone` completes roadmap creation
+- GSD will prompt: "Hand off planning artifacts to The Mayor?"
+- If yes: Creates `.planning/GASTOWN-HANDOFF.md`, creates convoy, notifies Mayor
+- Then run `gt mayor attach` to start Mayor session for execution
+
+The Mayor receives:
+- PROJECT.md (PRD equivalent)
+- REQUIREMENTS.md (all requirements with REQ-IDs)
+- ROADMAP.md (phase structure)
+- Research summaries (if available)
 
 **`/gsd:map-codebase`**
 Map an existing codebase for brownfield projects.

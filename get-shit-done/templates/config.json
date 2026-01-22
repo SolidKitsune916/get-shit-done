@@ -31,5 +31,10 @@
   "safety": {
     "always_confirm_destructive": true,
     "always_confirm_external_services": true
+  },
+  "gastown": {
+    "enabled": true,
+    "auto_handoff": false,
+    "convoy_prefix": "gsd"
   }
 }

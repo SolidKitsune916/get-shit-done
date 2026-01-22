@@ -1,1118 +1,743 @@
 # Changelog
 
-All notable changes to GSD will be documented in this file.
+All notable changes to the Gas Town project will be documented in this file.
 
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.9.0] - 2025-01-20
+## [0.5.0] - 2026-01-22
 
 ### Added
-- **Codebase Intelligence System** — Automatic semantic understanding of your codebase
-  - `/gsd:analyze-codebase` now generates semantic entities (modules, services, utils) from AST analysis
-  - `/gsd:query-intel` command for CLI access to dependency graph (`dependents`, `hotspots`)
-  - SQLite graph database (`.planning/intel/graph.db`) stores entity relationships
-  - SessionStart hook injects relevant codebase context into conversations
-  - PostToolUse hook maintains index incrementally as files change
-  - Stop hook prunes deleted files from index
-- **Model Profiles** — `/gsd:set-profile` for quality/balanced/budget agent configurations
-- **Workflow Settings** — `/gsd:settings` command for toggling workflow behaviors interactively
 
-### Changed
-- Subagent prompts now include codebase intelligence context when available
-- New project initialization creates intel directory structure
-- Install process registers intel hooks automatically
-- Documentation updated: help.md, README.md with new commands and codebase intelligence features
+#### Mail Improvements
+- **Numeric index support for `gt mail read`** - Read messages by inbox position (e.g., `gt mail read 1`)
+- **`gt mail hook` alias** - Shortcut for `gt hook attach` from mail context
+- **`--body` alias for `--message`** - More intuitive flag in `gt mail send` and `gt mail reply`
+- **Multiple message IDs in delete** - `gt mail delete msg1 msg2 msg3`
+- **Positional message arg in reply** - `gt mail reply <id> "message"` without --message flag
+- **`--all` flag for inbox** - Show all messages including read
+- **Parallel inbox queries** - ~6x speedup for mail inbox
+
+#### Command Aliases
+- **`gt bd`** - Alias for `gt bead`
+- **`gt work`** - Alias for `gt hook`
+- **`--comment` alias for `--reason`** - In `gt close`
+- **`read` alias for `show`** - In `gt bead`
+
+#### Configuration & Agents
+- **OpenCode as built-in agent preset** - Configure with `gt config set agent opencode`
+- **Config-based role definition system** - Roles defined in config, not beads
+- **Env field in RuntimeConfig** - Custom environment variables for agent presets
+- **ShellQuote helper** - Safe env var escaping for shell commands
+
+#### Infrastructure
+- **Deacon status line display** - Shows deacon icon in mayor status line
+- **Configurable polecat branch naming** - Template-based branch naming
+- **Hook registry and install command** - Manage Claude Code hooks via `gt hooks`
+- **Doctor auto-fix capability** - SessionHookCheck can auto-repair
+- **`gt orphans kill` command** - Clean up orphaned Claude processes
+- **Zombie-scan command for deacon** - tmux-verified process cleanup
+- **Initial prompt for autonomous patrol startup** - Better agent priming
+
+#### Refinery & Merging
+- **Squash merge for cleaner history** - Eliminates redundant merge commits
+- **Redundant observers** - Witness and Refinery both watch convoys
 
 ### Fixed
-- Orchestrators now inline file contents in Task prompts (fixes context issues with @ references)
-- Tech debt from milestone audit addressed
-- All hooks now use `gsd-` prefix for consistency (statusline.js → gsd-statusline.js)
 
-## [1.8.0] - 2026-01-19
+#### Crew & Session Stability
+- **Don't kill pane processes on new sessions** - Prevents destroying fresh shells
+- **Auto-recover from stale tmux pane references** - Recreates sessions automatically
+- **Preserve GT_AGENT across session restarts** - Handoff maintains identity
+
+#### Process Management
+- **KillPaneProcesses kills pane process itself** - Not just descendants
+- **Kill pane processes before all RespawnPane calls** - Prevents orphan leaks
+- **Shutdown reliability improvements** - Multiple fixes for clean shutdown
+- **Deacon spawns immediately after killing stuck session**
+
+#### Convoy & Routing
+- **Pass convoy ID to convoy check command** - Correct ID propagation
+- **Multi-repo routing for custom types** - Correct beads routing across repos
+- **Normalize agent ID trailing slash** - Consistent ID handling
+
+#### Miscellaneous
+- **Sling auto-apply mol-polecat-work** - Auto-attach on open polecat beads
+- **Wisp orphan lifecycle bug** - Proper cleanup of abandoned wisps
+- **Misclassified wisp detection** - Defense-in-depth filtering
+- **Cross-account session access in seance** - Talk to predecessors across accounts
+- **Many more bug fixes** - See git log for full details
+
+## [0.4.0] - 2026-01-19
+
+_Changelog not documented at release time. See git log v0.3.1..v0.4.0 for changes._
+
+## [0.3.1] - 2026-01-18
+
+_Changelog not documented at release time. See git log v0.3.0..v0.3.1 for changes._
+
+## [0.3.0] - 2026-01-17
 
 ### Added
-- Uncommitted planning mode: Keep `.planning/` local-only (not committed to git) via `planning.commit_docs: false` in config.json. Useful for OSS contributions, client work, or privacy preferences.
-- `/gsd:new-project` now asks about git tracking during initial setup, letting you opt out of committing planning docs from the start
 
-## [1.7.1] - 2026-01-19
+#### Release Automation
+- **`gastown-release` molecule formula** - Workflow for releases with preflight checks, CHANGELOG/info.go updates, local install, and daemon restart
+
+#### New Commands
+- **`gt show`** - Inspect bead contents and metadata
+- **`gt cat`** - Display bead content directly
+- **`gt orphans list/kill`** - Detect and clean up orphaned Claude processes
+- **`gt convoy close`** - Manual convoy closure command
+- **`gt commit`** - Wrapper for git commit with bead awareness
+- **`gt trail`** - View commit trail for current work
+- **`gt mail ack`** - Alias for mark-read command
+
+#### Plugin System
+- **Plugin discovery and management** - `gt plugin run`, `gt plugin history`
+- **`gt dispatch --plugin`** - Execute plugins via dispatch command
+
+#### Messaging Infrastructure (Beads-Native)
+- **Queue beads** - New bead type for message queues
+- **Channel beads** - Pub/sub messaging with retention
+- **Group beads** - Group management for messaging
+- **Address resolution** - Resolve agent addresses for mail routing
+- **`gt mail claim`** - Claim messages from queues
+
+#### Agent Identity
+- **`gt polecat identity show`** - Display CV summary for agents
+- **Worktree setup hooks** - Inject local configurations into worktrees
+
+#### Performance & Reliability
+- **Parallel agent startup** - Faster boot with concurrency limit
+- **Event-driven convoy completion** - Deacon checks convoy status on events
+- **Automatic orphan cleanup** - Detect and kill orphaned Claude processes
+- **Namepool auto-theming** - Themes selected per rig based on name hash
+
+### Changed
+
+- **MR tracking via beads** - Removed mrqueue package, MRs now stored as beads
+- **Desire-path commands** - Added agent ergonomics shortcuts
+- **Explicit escalation in templates** - Polecat templates include escalation instructions
+- **NamePool state is transient** - InUse state no longer persisted to config
 
 ### Fixed
-- Quick task PLAN and SUMMARY files now use numbered prefix (`001-PLAN.md`, `001-SUMMARY.md`) matching regular phase naming convention
 
-## [1.7.0] - 2026-01-19
+#### Process Management
+- **Kill process tree on shutdown** - Prevents orphaned Claude processes
+- **Explicit pane process kill** - Prevents setsid orphans in tmux
+- **Session survival verification** - Verify session survives startup before returning
+- **Batch session queries** - Improved performance in `gt down`
+- **Prevent tmux server exit** - `gt down` no longer kills tmux server
+
+#### Beads & Routing
+- **Agent bead prefix alignment** - Force multi-hyphen IDs for consistency
+- **hq- prefix for town-level beads** - Groups, channels use correct prefix
+- **CreatedAt for group/channel beads** - Proper timestamps on creation
+- **Routes.jsonl protection** - Doctor check for rig-level routing issues
+- **Clear BEADS_DIR in auto-convoys** - Prevent prefix inheritance issues
+
+#### Mail & Communication
+- **Channel routing in router.Send()** - Mail correctly routes to channels
+- **Filter unread in beads mode** - Correct unread message filtering
+- **Town root detection** - Use workspace.Find for consistent detection
+
+#### Session & Lifecycle
+- **Idle Polecat Heresy warnings** - Templates warn against idle waiting
+- **Direct push prohibition for polecats** - Explicit in templates
+- **Handoff working directory** - Use correct witness directory
+- **Dead polecat handling in sling** - Detect and handle dead polecats
+- **gt done self-cleaning** - Kill tmux session on completion
+
+#### Doctor & Diagnostics
+- **Zombie session detection** - Detect dead Claude processes in tmux
+- **sqlite3 availability check** - Verify sqlite3 is installed
+- **Clone divergence check** - Remove blocking git fetch
+
+#### Build & Platform
+- **Windows build support** - Platform-specific process/signal handling
+- **macOS codesigning** - Sign binary after install
+
+### Documentation
+
+- **Idle Polecat Heresy** - Document the anti-pattern of waiting for work
+- **Bead ID vs Issue ID** - Clarify terminology in README
+- **Explicit escalation** - Add escalation guidance to polecat templates
+- **Getting Started placement** - Fix README section ordering
+
+## [0.2.6] - 2026-01-12
 
 ### Added
-- **Quick Mode** (`/gsd:quick`) — Execute small, ad-hoc tasks with GSD guarantees but skip optional agents (researcher, checker, verifier). Quick tasks live in `.planning/quick/` with their own tracking in STATE.md.
+
+#### Escalation System
+- **Unified escalation system** - Complete escalation implementation with severity levels, routing, and tracking (gt-i9r20)
+- **Escalation config schema alignment** - Configuration now matches design doc specifications
+
+#### Agent Identity & Management
+- **`gt polecat identity` subcommand group** - Agent bead management commands for polecat lifecycle
+- **AGENTS.md fallback copy** - Polecats automatically copy AGENTS.md from mayor/rig for context bootstrapping
+- **`--debug` flag for `gt crew at`** - Debug mode for crew attachment troubleshooting
+- **Boot role detection in priming** - Proper context injection for boot role agents (#370)
+
+#### Statusline Improvements
+- **Per-agent-type health tracking** - Statusline now shows health status per agent type (#344)
+- **Visual rig grouping** - Rigs sorted by activity with visual grouping in tmux statusline (#337)
+
+#### Mail & Communication
+- **`gt mail show` alias** - Alternative command for reading mail (#340)
+
+#### Developer Experience
+- **`gt stale` command** - Check for stale binaries and version mismatches
 
 ### Changed
-- Improved progress bar calculation to clamp values within 0-100 range
-- Updated documentation with comprehensive Quick Mode sections in help.md, README.md, and GSD-STYLE.md
+
+- **Refactored statusline** - Merged session loops and removed dead code for cleaner implementation
+- **Refactored sling.go** - Split 1560-line file into 7 focused modules for maintainability
+- **Magic numbers extracted** - Suggest package now uses named constants (#353)
 
 ### Fixed
-- Console window flash on Windows when running hooks
-- Empty `--config-dir` value validation
-- Consistent `allowed-tools` YAML format across agents
-- Corrected agent name in research-phase heading
-- Removed hardcoded 2025 year from search query examples
-- Removed dead gsd-researcher agent references
-- Integrated unused reference files into documentation
 
-### Housekeeping
-- Added homepage and bugs fields to package.json
+#### Configuration & Environment
+- **Empty GT_ROOT/BEADS_DIR not exported** - AgentEnv no longer exports empty environment variables (#385)
+- **Inherited BEADS_DIR prefix mismatch** - Prevent inherited BEADS_DIR from causing prefix mismatches (#321)
 
-## [1.6.4] - 2026-01-17
+#### Beads & Routing
+- **routes.jsonl corruption prevention** - Added protection against routes.jsonl corruption with doctor check for rig-level issues (#377)
+- **Tracked beads init after clone** - Initialize beads database for tracked beads after git clone (#376)
+- **Rig root from BeadsPath()** - Correctly return rig root to respect redirect system
 
-### Fixed
-- Installation on WSL2/non-TTY terminals now works correctly - detects non-interactive stdin and falls back to global install automatically
-- Installation now verifies files were actually copied before showing success checkmarks
-- Orphaned `gsd-notify.sh` hook from previous versions is now automatically removed during install (both file and settings.json registration)
+#### Sling & Formula
+- **Feature and issue vars in formula-on-bead mode** - Pass both variables correctly (#382)
+- **Crew member shorthand resolution** - Resolve crew members correctly with shorthand paths
+- **Removed obsolete --naked flag** - Cleanup of deprecated sling option
 
-## [1.6.3] - 2025-01-17
+#### Doctor & Diagnostics
+- **Role beads check with shared definitions** - Doctor now validates role beads using shared role definitions (#378)
+- **Filter bd "Note:" messages** - Custom types check no longer confused by bd informational output (#381)
 
-### Added
-- `--gaps-only` flag for `/gsd:execute-phase` — executes only gap closure plans after verify-work finds issues, eliminating redundant state discovery
+#### Installation & Setup
+- **gt:role label on role beads** - Role beads now properly labeled during creation (#383)
+- **Fetch origin after refspec config** - Bare clones now fetch after configuring refspec (#384)
+- **Allow --wrappers in existing town** - No longer recreates HQ unnecessarily (#366)
 
-## [1.6.2] - 2025-01-17
+#### Session & Lifecycle
+- **Fallback instructions in start/restart beacons** - Session beacons now include fallback instructions
+- **Handoff recognizes polecat session pattern** - Correctly handles gt-<rig>-<name> session names (#373)
+- **gt done resilient to missing agent beads** - No longer fails when agent beads don't exist
+- **MR beads as ephemeral wisps** - Create MR beads as ephemeral wisps for proper cleanup
+- **Auto-detect cleanup status** - Prevents premature polecat nuke (#361)
+- **Delete remote polecat branches after merge** - Refinery cleans up remote branches (#369)
 
-### Changed
-- README restructured with clearer 6-step workflow: init → discuss → plan → execute → verify → complete
-- Discuss-phase and verify-work now emphasized as critical steps in core workflow documentation
-- "Subagent Execution" section replaced with "Multi-Agent Orchestration" explaining thin orchestrator pattern and 30-40% context efficiency
-- Brownfield instructions consolidated into callout at top of "How It Works" instead of separate section
-- Phase directories now created at discuss/plan-phase instead of during roadmap creation
+#### Costs & Events
+- **Query all beads locations for session events** - Cost tracking finds events across locations (#374)
 
-## [1.6.1] - 2025-01-17
+#### Linting & Quality
+- **errcheck and unparam violations resolved** - Fixed linting errors
+- **NudgeSession for all agent notifications** - Mail now uses consistent notification method
 
-### Changed
-- Installer performs clean install of GSD folders, removing orphaned files from previous versions
-- `/gsd:update` shows changelog and asks for confirmation before updating, with clear warning about what gets replaced
+### Documentation
 
-## [1.6.0] - 2026-01-17
+- **Polecat three-state model** - Clarified working/stalled/zombie states
+- **Name pool vs polecat pool** - Clarified misconception about pools
+- **Plugin and escalation system designs** - Added design documentation
+- **Documentation reorganization** - Concepts, design, and examples structure
+- **gt prime clarification** - Clarified that gt prime is context recovery, not session start (GH #308)
+- **Formula package documentation** - Comprehensive package docs
+- **Various godoc additions** - GenerateMRIDWithTime, isAutonomousRole, formatInt, nil sentinel pattern
+- **Beads issue ID format** - Clarified format in README (gt-uzx2c)
+- **Stale polecat identity description** - Fixed outdated documentation
 
-### Changed
-- **BREAKING:** Unified `/gsd:new-milestone` flow — now mirrors `/gsd:new-project` with questioning → research → requirements → roadmap in a single command
-- Roadmapper agent now references templates instead of inline structures for easier maintenance
+### Tests
 
-### Removed
-- **BREAKING:** `/gsd:discuss-milestone` — consolidated into `/gsd:new-milestone`
-- **BREAKING:** `/gsd:create-roadmap` — integrated into project/milestone flows
-- **BREAKING:** `/gsd:define-requirements` — integrated into project/milestone flows
-- **BREAKING:** `/gsd:research-project` — integrated into project/milestone flows
-
-### Added
-- `/gsd:verify-work` now includes next-step routing after verification completes
-
-## [1.5.30] - 2026-01-17
-
-### Fixed
-- Output templates in `plan-phase`, `execute-phase`, and `audit-milestone` now render markdown correctly instead of showing literal backticks
-- Next-step suggestions now consistently recommend `/gsd:discuss-phase` before `/gsd:plan-phase` across all routing paths
-
-## [1.5.29] - 2025-01-16
-
-### Changed
-- Discuss-phase now uses domain-aware questioning with deeper probing for gray areas
-
-### Fixed
-- Windows hooks now work via Node.js conversion (statusline, update-check)
-- Phase input normalization at command entry points
-- Removed blocking notification popups (gsd-notify) on all platforms
-
-## [1.5.28] - 2026-01-16
-
-### Changed
-- Consolidated milestone workflow into single command
-- Merged domain expertise skills into agent configurations
-- **BREAKING:** Removed `/gsd:execute-plan` command (use `/gsd:execute-phase` instead)
-
-### Fixed
-- Phase directory matching now handles both zero-padded (05-*) and unpadded (5-*) folder names
-- Map-codebase agent output collection
-
-## [1.5.27] - 2026-01-16
-
-### Fixed
-- Orchestrator corrections between executor completions are now committed (previously left uncommitted when orchestrator made small fixes between waves)
-
-## [1.5.26] - 2026-01-16
-
-### Fixed
-- Revised plans now get committed after checker feedback (previously only initial plans were committed, leaving revisions uncommitted)
-
-## [1.5.25] - 2026-01-16
-
-### Fixed
-- Stop notification hook no longer shows stale project state (now uses session-scoped todos only)
-- Researcher agent now reliably loads CONTEXT.md from discuss-phase
-
-## [1.5.24] - 2026-01-16
-
-### Fixed
-- Stop notification hook now correctly parses STATE.md fields (was always showing "Ready for input")
-- Planner agent now reliably loads CONTEXT.md and RESEARCH.md files
-
-## [1.5.23] - 2025-01-16
-
-### Added
-- Cross-platform completion notification hook (Mac/Linux/Windows alerts when Claude stops)
-- Phase researcher now loads CONTEXT.md from discuss-phase to focus research on user decisions
-
-### Fixed
-- Consistent zero-padding for phase directories (01-name, not 1-name)
-- Plan file naming: `{phase}-{plan}-PLAN.md` pattern restored across all agents
-- Double-path bug in researcher git add command
-- Removed `/gsd:research-phase` from next-step suggestions (use `/gsd:plan-phase` instead)
-
-## [1.5.22] - 2025-01-16
-
-### Added
-- Statusline update indicator — shows `⬆ /gsd:update` when a new version is available
-
-### Fixed
-- Planner now updates ROADMAP.md placeholders after planning completes
-
-## [1.5.21] - 2026-01-16
-
-### Added
-- GSD brand system for consistent UI (checkpoint boxes, stage banners, status symbols)
-- Research synthesizer agent that consolidates parallel research into SUMMARY.md
-
-### Changed
-- **Unified `/gsd:new-project` flow** — Single command now handles questions → research → requirements → roadmap (~10 min)
-- Simplified README to reflect streamlined workflow: new-project → plan-phase → execute-phase
-- Added optional `/gsd:discuss-phase` documentation for UI/UX/behavior decisions before planning
-
-### Fixed
-- verify-work now shows clear checkpoint box with action prompt ("Type 'pass' or describe what's wrong")
-- Planner uses correct `{phase}-{plan}-PLAN.md` naming convention
-- Planner no longer surfaces internal `user_setup` in output
-- Research synthesizer commits all research files together (not individually)
-- Project researcher agent can no longer commit (orchestrator handles commits)
-- Roadmap requires explicit user approval before committing
-
-## [1.5.20] - 2026-01-16
-
-### Fixed
-- Research no longer skipped based on premature "Research: Unlikely" predictions made during roadmap creation. The `--skip-research` flag provides explicit control when needed.
-
-### Removed
-- `Research: Likely/Unlikely` fields from roadmap phase template
-- `detect_research_needs` step from roadmap creation workflow
-- Roadmap-based research skip logic from planner agent
-
-## [1.5.19] - 2026-01-16
-
-### Changed
-- `/gsd:discuss-phase` redesigned with intelligent gray area analysis — analyzes phase to identify discussable areas (UI, UX, Behavior, etc.), presents multi-select for user control, deep-dives each area with focused questioning
-- Explicit scope guardrail prevents scope creep during discussion — captures deferred ideas without acting on them
-- CONTEXT.md template restructured for decisions (domain boundary, decisions by category, Claude's discretion, deferred ideas)
-- Downstream awareness: discuss-phase now explicitly documents that CONTEXT.md feeds researcher and planner agents
-- `/gsd:plan-phase` now integrates research — spawns `gsd-phase-researcher` before planning unless research exists or `--skip-research` flag used
-
-## [1.5.18] - 2026-01-16
-
-### Added
-- **Plan verification loop** — Plans are now verified before execution with a planner → checker → revise cycle
-  - New `gsd-plan-checker` agent (744 lines) validates plans will achieve phase goals
-  - Six verification dimensions: requirement coverage, task completeness, dependency correctness, key links, scope sanity, must_haves derivation
-  - Max 3 revision iterations before user escalation
-  - `--skip-verify` flag for experienced users who want to bypass verification
-- **Dedicated planner agent** — `gsd-planner` (1,319 lines) consolidates all planning expertise
-  - Complete methodology: discovery levels, task breakdown, dependency graphs, scope estimation, goal-backward analysis
-  - Revision mode for handling checker feedback
-  - TDD integration and checkpoint patterns
-- **Statusline integration** — Context usage, model, and current task display
-
-### Changed
-- `/gsd:plan-phase` refactored to thin orchestrator pattern (310 lines)
-  - Spawns `gsd-planner` for planning, `gsd-plan-checker` for verification
-  - User sees status between agent spawns (not a black box)
-- Planning references deprecated with redirects to `gsd-planner` agent sections
-  - `plan-format.md`, `scope-estimation.md`, `goal-backward.md`, `principles.md`
-  - `workflows/plan-phase.md`
-
-### Fixed
-- Removed zombie `gsd-milestone-auditor` agent (was accidentally re-added after correct deletion)
-
-### Removed
-- Phase 99 throwaway test files
-
-## [1.5.17] - 2026-01-15
-
-### Added
-- New `/gsd:update` command — check for updates, install, and display changelog of what changed (better UX than raw `npx get-shit-done-cc`)
-
-## [1.5.16] - 2026-01-15
-
-### Added
-- New `gsd-researcher` agent (915 lines) with comprehensive research methodology, 4 research modes (ecosystem, feasibility, implementation, comparison), source hierarchy, and verification protocols
-- New `gsd-debugger` agent (990 lines) with scientific debugging methodology, hypothesis testing, and 7+ investigation techniques
-- New `gsd-codebase-mapper` agent for brownfield codebase analysis
-- Research subagent prompt template for context-only spawning
-
-### Changed
-- `/gsd:research-phase` refactored to thin orchestrator — now injects rich context (key insight framing, downstream consumer info, quality gates) to gsd-researcher agent
-- `/gsd:research-project` refactored to spawn 4 parallel gsd-researcher agents with milestone-aware context (greenfield vs v1.1+) and roadmap implications guidance
-- `/gsd:debug` refactored to thin orchestrator (149 lines) — spawns gsd-debugger agent with full debugging expertise
-- `/gsd:new-milestone` now explicitly references MILESTONE-CONTEXT.md
+- **AGENTS.md worktree tests** - Test coverage for AGENTS.md in worktrees
+- **Comprehensive test coverage** - Added tests for 5 packages (#351)
+- **Sling test for bd empty output** - Fixed test for empty output handling
 
 ### Deprecated
-- `workflows/research-phase.md` — consolidated into gsd-researcher agent
-- `workflows/research-project.md` — consolidated into gsd-researcher agent
-- `workflows/debug.md` — consolidated into gsd-debugger agent
-- `references/research-pitfalls.md` — consolidated into gsd-researcher agent
-- `references/debugging.md` — consolidated into gsd-debugger agent
-- `references/debug-investigation.md` — consolidated into gsd-debugger agent
 
-## [1.5.15] - 2025-01-15
+- **`gt polecat add`** - Added migration warning for deprecated command
 
-### Fixed
-- **Agents now install correctly** — The `agents/` folder (gsd-executor, gsd-verifier, gsd-integration-checker, gsd-milestone-auditor) was missing from npm package, now included
+### Contributors
 
-### Changed
-- Consolidated `/gsd:plan-fix` into `/gsd:plan-phase --gaps` for simpler workflow
-- UAT file writes now batched instead of per-response for better performance
+Thanks to all contributors for this release:
+- @JeremyKalmus - Various contributions (#364)
+- @boshu2 - Formula package documentation (#343), PR documentation (#352)
+- @sauerdaniel - Polecat mail notification fix (#347)
+- @abhijit360 - Assign model to role (#368)
+- @julianknutsen - Beads path fix (#334)
 
-## [1.5.14] - 2025-01-15
-
-### Fixed
-- Plan-phase now always routes to `/gsd:execute-phase` after planning, even for single-plan phases
-
-## [1.5.13] - 2026-01-15
-
-### Fixed
-- `/gsd:new-milestone` now presents research and requirements paths as equal options, matching `/gsd:new-project` format
-
-## [1.5.12] - 2025-01-15
-
-### Changed
-- **Milestone cycle reworked for proper requirements flow:**
-  - `complete-milestone` now archives AND deletes ROADMAP.md and REQUIREMENTS.md (fresh for next milestone)
-  - `new-milestone` is now a "brownfield new-project" — updates PROJECT.md with new goals, routes to define-requirements
-  - `discuss-milestone` is now required before `new-milestone` (creates context file)
-  - `research-project` is milestone-aware — focuses on new features, ignores already-validated requirements
-  - `create-roadmap` continues phase numbering from previous milestone
-  - Flow: complete → discuss → new-milestone → research → requirements → roadmap
-
-### Fixed
-- `MILESTONE-AUDIT.md` now versioned as `v{version}-MILESTONE-AUDIT.md` and archived on completion
-- `progress` now correctly routes to `/gsd:discuss-milestone` when between milestones (Route F)
-
-## [1.5.11] - 2025-01-15
-
-### Changed
-- Verifier reuses previous must-haves on re-verification instead of re-deriving, focuses deep verification on failed items with quick regression checks on passed items
-
-## [1.5.10] - 2025-01-15
-
-### Changed
-- Milestone audit now reads existing phase VERIFICATION.md files instead of re-verifying each phase, aggregates tech debt and deferred gaps, adds `tech_debt` status for non-blocking accumulated debt
-
-### Fixed
-- VERIFICATION.md now included in phase completion commit alongside ROADMAP.md, STATE.md, and REQUIREMENTS.md
-
-## [1.5.9] - 2025-01-15
+## [0.2.5] - 2026-01-11
 
 ### Added
-- Milestone audit system (`/gsd:audit-milestone`) for verifying milestone completion with parallel verification agents
+- **`gt mail mark-read`** - Mark messages as read without opening them (desire path)
+- **`gt down --polecats`** - Shut down polecats without affecting other components
+- **Self-cleaning polecat model** - Polecats self-nuke on completion, witness tracks leases
+- **`gt prime --state` validation** - Flag exclusivity checks for cleaner CLI
 
 ### Changed
-- Checkpoint display format improved with box headers and unmissable "→ YOUR ACTION:" prompts
-- Subagent colors updated (executor: yellow, integration-checker: blue)
-- Execute-phase now recommends `/gsd:audit-milestone` when milestone completes
+- **Removed `gt stop`** - Use `gt down --polecats` instead (cleaner semantics)
+- **Policy-neutral templates** - crew.md.tmpl checks remote origin for PR policy
+- **Refactored prime.go** - Split 1833-line file into logical modules
 
 ### Fixed
-- Research-phase no longer gatekeeps by domain type
+- **Polecat re-spawn** - CreateOrReopenAgentBead handles polecat lifecycle correctly (#333)
+- **Vim mode compatibility** - tmux sends Escape before Enter for vim users
+- **Worktree default branch** - Uses rig's configured default branch (#325)
+- **Agent bead type** - Sets --type=agent when creating agent beads
+- **Bootstrap priming** - Reduced AGENTS.md to bootstrap pointer, fixed CLAUDE.md templates
+
+### Documentation
+- Updated witness help text for self-cleaning model
+- Updated daemon comments for self-cleaning model
+- Policy-aware PR guidance in crew template
+
+## [0.2.4] - 2026-01-10
+
+Priming subsystem overhaul and Zero Framework Cognition (ZFC) improvements.
+
+### Added
+
+#### Priming Subsystem
+- **PRIME.md provisioning** - Auto-provision PRIME.md at rig level so all workers inherit Gas Town context (GUPP, hooks, propulsion) (#hq-5z76w)
+- **Post-handoff detection** - `gt prime` detects handoff marker and outputs "HANDOFF COMPLETE" warning to prevent handoff loop bug (#hq-ukjrr)
+- **Priming health checks** - `gt doctor` validates priming subsystem: SessionStart hook, gt prime command, PRIME.md presence, CLAUDE.md size (#hq-5scnt)
+- **`gt prime --dry-run`** - Preview priming without side effects
+- **`gt prime --state`** - Output session state (normal, post-handoff, crash-recovery, autonomous)
+- **`gt prime --explain`** - Add [EXPLAIN] tags for debugging priming decisions
+
+#### Formula & Configuration
+- **Rig-level default formulas** - Configure default formula at rig level (#297)
+- **Witness --agent/--env overrides** - Override agent and environment variables for witness (#293, #294)
+
+#### Developer Experience
+- **UX system import** - Comprehensive UX system from beads (#311)
+- **Explicit handoff instructions** - Clearer nudge message for handoff recipients
+
+### Fixed
+
+#### Zero Framework Cognition (ZFC)
+- **Query tmux directly** - Remove marker TTL, query tmux for agent state
+- **Remove PID-based detection** - Agent liveness from tmux, not PIDs
+- **Agent-controlled thresholds** - Stuck detection moved to agent config
+- **Remove pending.json tracking** - Eliminated anti-pattern
+- **Derive state from files** - ZFC state from filesystem, not memory cache
+- **Remove Go-side computation** - No stderr parsing violations
+
+#### Hooks & Beads
+- **Cross-level hook visibility** - Hooked beads visible to mayor/deacon (#aeb4c0d)
+- **Warn on closed hooked bead** - Alert when hooked bead already closed (#2f50a59)
+- **Correct agent bead ID format** - Fix bd create flags for agent beads (#c4fcdd8)
+
+#### Formula
+- **rigPath fallback** - Set rigPath when falling back to gastown default (#afb944f)
+
+#### Doctor
+- **Full AgentEnv for env-vars check** - Use complete environment for validation (#ce231a3)
+
+### Changed
+
+- **Refactored beads/mail modules** - Split large files into focused modules for maintainability
+
+## [0.2.3] - 2026-01-09
+
+Worker safety release - prevents accidental termination of active agents.
+
+> **Note**: The Deacon safety improvements are believed to be correct but have not
+> yet been extensively tested in production. We recommend running with
+> `gt deacon pause` initially and monitoring behavior before enabling full patrol.
+> Please report any issues. A 0.3.0 release will follow once these changes are
+> battle-tested.
+
+### Critical Safety Improvements
+
+- **Kill authority removed from Deacon** - Deacon patrol now only detects zombies via `--dry-run`, never kills directly. Death warrants are filed for Boot to handle interrogation/execution. This prevents destruction of worker context, mid-task progress, and unsaved state (#gt-vhaej)
+- **Bulletproof pause mechanism** - Multi-layer pause for Deacon with file-based state, `gt deacon pause/resume` commands, and guards in `gt prime` and heartbeat (#265)
+- **Doctor warns instead of killing** - `gt doctor` now warns about stale town-root settings rather than killing sessions (#243)
+- **Orphan process check informational** - Doctor's orphan process detection is now informational only, not actionable (#272)
+
+### Added
+
+- **`gt account switch` command** - Switch between Claude Code accounts with `gt account switch <handle>`. Manages `~/.claude` symlinks and updates default account
+- **`gt crew list --all`** - Show all crew members across all rigs (#276)
+- **Rig-level custom agent support** - Configure different agents per-rig (#12)
+- **Rig identity beads check** - Doctor validates rig identity beads exist
+- **GT_ROOT env var** - Set for all agent sessions for consistent environment
+- **New agent presets** - Added Cursor, Auggie (Augment Code), and Sourcegraph AMP as built-in agent presets (#247)
+- **Context Management docs** - Added to Witness template for better context handling (gt-jjama)
+
+### Fixed
+
+- **`gt prime --hook` recognized** - Doctor now recognizes `gt prime --hook` as valid session hook config (#14)
+- **Integration test reliability** - Improved test stability (#13)
+- **IsClaudeRunning detection** - Now detects 'claude' and version patterns correctly (#273)
+- **Deacon heartbeat restored** - `ensureDeaconRunning` restored to heartbeat using Manager pattern (#271)
+- **Deacon session names** - Correct session name references in formulas (#270)
+- **Hidden directory scanning** - Ignore `.claude` and other dot directories when enumerating polecats (#258, #279)
+- **SetupRedirect tracked beads** - Works correctly with tracked beads architecture where canonical location is `mayor/rig/.beads`
+- **Tmux shell ready** - Wait for shell ready before sending keys (#264)
+- **Gastown prefix derivation** - Correctly derive `gt-` prefix for gastown compound words (gt-m46bb)
+- **Custom beads types** - Register custom beads types during install (#250)
+
+### Changed
+
+- **Refinery Manager pattern** - Replaced `ensureRefinerySession` with `refinery.Manager.Start()` for consistency
 
 ### Removed
-- Domain expertise feature (`~/.claude/skills/expertise/`) - was personal tooling not available to other users
 
-## [1.5.8] - 2025-01-15
+- **Unused formula JSON** - Removed unused JSON formula file (cleanup)
+
+### Contributors
+
+Thanks to all contributors for this release:
+- @julianknutsen - Doctor fixes (#14, #271, #272, #273), formula fixes (#270), GT_ROOT env (#268)
+- @joshuavial - Hidden directory scanning (#258, #279), crew list --all (#276)
+
+## [0.2.2] - 2026-01-07
+
+Rig operational state management, unified agent startup, and extensive stability fixes.
 
 ### Added
-- Verification loop: When gaps are found, verifier generates fix plans that execute automatically before re-verifying
+
+#### Rig Operational State Management
+- **`gt rig park/unpark` commands** - Level 1 rig control: pause daemon auto-start while preserving sessions
+- **`gt rig dock/undock` commands** - Level 2 rig control: stop all sessions and prevent auto-start (gt-9gm9n)
+- **`gt rig config` commands** - Per-rig configuration management (gt-hhmkq)
+- **Rig identity beads** - Schema and creation for rig identity tracking (gt-zmznh)
+- **Property layer lookup** - Hierarchical configuration resolution (gt-emh1c)
+- **Operational state in status** - `gt rig status` shows park/dock state
+
+#### Agent Configuration & Startup
+- **`--agent` overrides** - Override agent for start/attach/sling commands
+- **Unified agent startup** - Manager pattern for consistent agent initialization
+- **Claude settings installation** - Auto-install during rig and HQ creation
+- **Runtime-aware tmux checks** - Detect actual agent state from tmux sessions
+
+#### Status & Monitoring
+- **`gt status --watch`** - Watch mode with auto-refresh (#231)
+- **Compact status output** - One-line-per-worker format as new default
+- **LED status indicators** - Visual indicators for rigs in Mayor tmux status line
+- **Parked/docked indicators** - Pause emoji (⏸) for inactive rigs in statusline
+
+#### Beads & Workflow
+- **Minimum beads version check** - Validates beads CLI compatibility (gt-im3fl)
+- **ZFC convoy auto-close** - `bd close` triggers convoy completion (gt-3qw5s)
+- **Stale hooked bead cleanup** - Deacon clears orphaned hooks (gt-2yls3)
+- **Doctor prefix mismatch detection** - Detect misconfigured rig prefixes (gt-17wdl)
+- **Unified beads redirect** - Single redirect system for tracked and local beads (#222)
+- **Route from rig to town beads** - Cross-level bead routing
+
+#### Infrastructure
+- **Windows-compatible file locking** - Daemon lock works on Windows
+- **`--purge` flag for crews** - Full crew obliteration option
+- **Debug logging for suppressed errors** - Better visibility into startup issues (gt-6d7eh)
+- **hq- prefix in tmux cycle bindings** - Navigate to Mayor/Deacon sessions
+- **Wisp config storage layer** - Transient/local settings for ephemeral workflows
+- **Sparse checkout** - Exclude Claude context files from source repos
 
 ### Changed
-- `gsd-executor` subagent color changed from red to blue
 
-## [1.5.7] - 2025-01-15
+- **Daemon respects rig operational state** - Parked/docked rigs not auto-started
+- **Agent startup unified** - Manager pattern replaces ad-hoc initialization
+- **Mayor files moved** - Reorganized into `mayor/` subdirectory
+- **Refinery merges local branches** - No longer fetches from origin (gt-cio03)
+- **Polecats start from origin/default-branch** - Consistent recycled state
+- **Observable states removed** - Discover agent state from tmux, don't track (gt-zecmc)
+- **mol-town-shutdown v3** - Complete cleanup formula (gt-ux23f)
+- **Witness delays polecat cleanup** - Wait until MR merges (gt-12hwb)
+- **Nudge on divergence** - Daemon nudges agents instead of silent accept
+- **README rewritten** - Comprehensive guides and architecture docs (#226)
+- **`gt rigs` → `gt rig list`** - Command renamed in templates/docs (#217)
+
+### Fixed
+
+#### Doctor & Lifecycle
+- **`--restart-sessions` flag required** - Doctor won't cycle sessions without explicit flag (gt-j44ri)
+- **Only cycle patrol roles** - Doctor --fix doesn't restart crew/polecats (hq-qthgye)
+- **Session-ended events auto-closed** - Prevent accumulation (gt-8tc1v)
+- **GUPP propulsion nudge** - Added to daemon restartSession
+
+#### Sling & Beads
+- **Sling uses bd native routing** - No BEADS_DIR override needed
+- **Sling parses wisp JSON correctly** - Handle `new_epic_id` field
+- **Sling resolves rig path** - Cross-rig bead hooking works
+- **Sling waits for Claude ready** - Don't nudge until session responsive (#146)
+- **Correct beads database for sling** - Rig-level beads used (gt-n5gga)
+- **Close hooked beads before clearing** - Proper cleanup order (gt-vwjz6)
+- **Removed dead sling flags** - `--molecule` and `--quality` cleaned up
+
+#### Agent Sessions
+- **Witness kills tmux on Stop()** - Clean session termination
+- **Deacon uses session package** - Correct hq- session names (gt-r38pj)
+- **Honor rig agent for witness/refinery** - Respect per-rig settings
+- **Canonical hq role bead IDs** - Consistent naming
+- **hq- prefix in status display** - Global agents shown correctly (gt-vcvyd)
+- **Restart Claude when dead** - Recover sessions where tmux exists but Claude died
+- **Town session cycling** - Works from any directory
+
+#### Polecat & Crew
+- **Nuke not blocked by stale hooks** - Closed beads don't prevent cleanup (gt-jc7bq)
+- **Crew stop dry-run support** - Preview cleanup before executing (gt-kjcx4)
+- **Crew defaults to --all** - `gt crew start <rig>` starts all crew (gt-s8mpt)
+- **Polecat cleanup handlers** - `gt witness process` invokes handlers (gt-h3gzj)
+
+#### Daemon & Configuration
+- **Create mayor/daemon.json** - `gt start` and `gt doctor --fix` initialize daemon state (#225)
+- **Initialize git before beads** - Enable repo fingerprint (#180)
+- **Handoff preserves env vars** - Claude Code environment not lost (#216)
+- **Agent settings passed correctly** - Witness and daemon respawn use rigPath
+- **Log rig discovery errors** - Don't silently swallow (gt-rsnj9)
+
+#### Refinery & Merge Queue
+- **Use rig's default_branch** - Not hardcoded 'main'
+- **MERGE_FAILED sent to Witness** - Proper failure notification
+- **Removed BranchPushedToRemote checks** - Local-only workflow support (gt-dymy5)
+
+#### Misc Fixes
+- **BeadsSetupRedirect preserves tracked files** - Don't clobber existing files (gt-fj0ol)
+- **PATH export in hooks** - Ensure commands find binaries
+- **Replace panic with fallback** - ID generation gracefully degrades (#213)
+- **Removed duplicate WorktreeAddFromRef** - Code cleanup
+- **Town root beads for Deacon** - Use correct beads location (gt-sstg)
+
+### Refactored
+
+- **AgentStateManager pattern** - Shared state management extracted (gt-gaw8e)
+- **CleanupStatus type** - Replace raw strings (gt-77gq7)
+- **ExecWithOutput utility** - Common command execution (gt-vurfr)
+- **runBdCommand helper** - DRY mail package (gt-8i6bg)
+- **Config expansion helper** - Generic DRY config (gt-i85sg)
+
+### Documentation
+
+- **Property layers guide** - Implementation documentation
+- **Worktree architecture** - Clarified beads routing
+- **Agent config** - Onboarding docs mention --agent overrides
+- **Polecat Operations section** - Added to Mayor docs (#140)
+
+### Contributors
+
+Thanks to all contributors for this release:
+- @julianknutsen - Claude settings inheritance (#239)
+- @joshuavial - Sling wisp JSON parse (#238)
+- @michaellady - Unified beads redirect (#222), daemon.json fix (#225)
+- @greghughespdx - PATH in hooks fix (#139)
+
+## [0.2.1] - 2026-01-05
+
+Bug fixes, security hardening, and new `gt config` command.
 
 ### Added
-- `gsd-executor` subagent: Dedicated agent for plan execution with full workflow logic built-in
-- `gsd-verifier` subagent: Goal-backward verification that checks if phase goals are actually achieved (not just tasks completed)
-- Phase verification: Automatic verification runs when a phase completes to catch stubs and incomplete implementations
-- Goal-backward planning reference: Documentation for deriving must-haves from goals
+
+- **`gt config` command** - Manage agent settings (model, provider) per-rig or globally
+- **`hq-` prefix for patrol sessions** - Mayor and Deacon sessions use town-prefixed names
+- **Doctor hooks-path check** - Verify Git hooks path is configured correctly
+- **Block internal PRs** - Pre-push hook and GitHub Action prevent accidental internal PRs (#117)
+- **Dispatcher notifications** - Notify dispatcher when polecat work completes
+- **Unit tests** - Added tests for `formatTrackBeadID` helper, done redirect, hook slot E2E
+
+### Fixed
+
+#### Security
+- **Command injection prevention** - Validate beads prefix to prevent injection (gt-l1xsa)
+- **Path traversal prevention** - Validate crew names to prevent traversal (gt-wzxwm)
+- **ReDoS prevention** - Escape user input in mail search (gt-qysj9)
+- **Error handling** - Handle crypto/rand.Read errors in ID generation
+
+#### Convoy & Sling
+- **Hook slot initialization** - Set hook slot when creating agent beads during sling (#124)
+- **Cross-rig bead formatting** - Format cross-rig beads as external refs in convoy tracking (#123)
+- **Reliable bd calls** - Add `--no-daemon` and `BEADS_DIR` for reliable beads operations
+
+#### Rig Inference
+- **`gt rig status`** - Infer rig name from current working directory
+- **`gt crew start --all`** - Infer rig from cwd for batch crew starts
+- **`gt prime` in crew start** - Pass as initial prompt in crew start commands
+- **Town default_agent** - Honor default agent setting for Mayor and Deacon
+
+#### Session & Lifecycle
+- **Hook persistence** - Hook persists across session interruption via `in_progress` lookup (gt-ttn3h)
+- **Polecat cleanup** - Clean up stale worktrees and git tracking
+- **`gt done` redirect** - Use ResolveBeadsDir for redirect file support
+
+#### Build & CI
+- **Embedded formulas** - Sync and commit formulas for `go install @latest`
+- **CI lint fixes** - Resolve lint and build errors
+- **Flaky test fix** - Sync database before beads integration tests
+
+## [0.2.0] - 2026-01-04
+
+Major release featuring the Convoy Dashboard, two-level beads architecture, and significant multi-agent improvements.
+
+### Added
+
+#### Convoy Dashboard (Web UI)
+- **`gt dashboard` command** - Launch web-based monitoring UI for Gas Town (#71)
+- **Polecat Workers section** - Real-time activity monitoring with tmux session timestamps
+- **Refinery Merge Queue display** - Always-visible MR queue status
+- **Dynamic work status** - Convoy status columns with live updates
+- **HTMX auto-refresh** - 10-second refresh interval for real-time monitoring
+
+#### Two-Level Beads Architecture
+- **Town-level beads** (`~/gt/.beads/`) - `hq-*` prefix for Mayor mail and cross-rig coordination
+- **Rig-level beads** - Project-specific issues with rig prefixes (e.g., `gt-*`)
+- **`gt migrate-agents` command** - Migration tool for two-level architecture (#nnub1)
+- **TownBeadsPrefix constant** - Centralized `hq-` prefix handling
+- **Prefix-based routing** - Commands auto-route to correct rig via `routes.jsonl`
+
+#### Multi-Agent Support
+- **Pluggable agent registry** - Multi-agent support with configurable providers (#107)
+- **Multi-rig management** - `gt rig start/stop/restart/status` for batch operations (#11z8l)
+- **`gt crew stop` command** - Stop crew sessions cleanly
+- **`spawn` alias** - Alternative to `start` for all role subcommands
+- **Batch slinging** - `gt sling` supports multiple beads to a rig in one command (#l9toz)
+
+#### Ephemeral Polecat Model
+- **Immediate recycling** - Polecats recycled after each work unit (#81)
+- **Updated patrol formula** - Witness formula adapted for ephemeral model
+- **`mol-polecat-work` formula** - Updated for ephemeral polecat lifecycle (#si8rq.4)
+
+#### Cost Tracking
+- **`gt costs` command** - Session cost tracking and reporting
+- **Beads-based storage** - Costs stored in beads instead of JSONL (#f7jxr)
+- **Stop hook integration** - Auto-record costs on session end
+- **Tmux session auto-detection** - Costs hook finds correct session
+
+#### Conflict Resolution
+- **Conflict resolution workflow** - Formula-based conflict handling for polecats (#si8rq.5)
+- **Merge-slot gate** - Refinery integration for ordered conflict resolution
+- **`gt done --phase-complete`** - Gate-based phase handoffs (#si8rq.7)
+
+#### Communication & Coordination
+- **`gt mail archive` multi-ID** - Archive multiple messages at once (#82)
+- **`gt mail --all` flag** - Clear all mail for agent ergonomics (#105q3)
+- **Convoy stranded detection** - Detect and feed stranded convoys (#8otmd)
+- **`gt convoy --tree`** - Show convoy + child status tree
+- **`gt convoy check`** - Cross-rig auto-close for completed convoys (#00qjk)
+
+#### Developer Experience
+- **Shell completion** - Installation instructions for bash/zsh/fish (#pdrh0)
+- **`gt prime --hook`** - LLM runtime session handling flag
+- **`gt doctor` enhancements** - Session-hooks check, repo-fingerprint validation (#nrgm5)
+- **Binary age detection** - `gt status` shows stale binary warnings (#42whv)
+- **Circuit breaker** - Automatic handling for stuck agents (#72cqu)
+
+#### Infrastructure
+- **SessionStart hooks** - Deployed during `gt install` for Mayor role
+- **`hq-dog-role` beads** - Town-level dog role initialization (#2jjry)
+- **Watchdog chain docs** - Boot/Deacon lifecycle documentation (#1847v)
+- **Integration tests** - CI workflow for `gt install` and `gt rig add` (#htlmp)
+- **Local repo reference clones** - Save disk space with `--reference` cloning
 
 ### Changed
-- execute-plan and execute-phase now spawn `gsd-executor` subagent instead of using inline workflow
-- Roadmap and planning workflows enhanced with goal-backward analysis
 
-### Removed
-- Obsolete templates (`checkpoint-resume.md`, `subagent-task-prompt.md`) — logic now lives in subagents
-
-### Fixed
-- Updated remaining `general-purpose` subagent references to use `gsd-executor`
-
-## [1.5.6] - 2025-01-15
-
-### Changed
-- README: Separated flow into distinct steps (1 → 1.5 → 2 → 3 → 4 → 5) making `research-project` clearly optional and `define-requirements` required
-- README: Research recommended for quality; skip only for speed
+- **Handoff migrated to skills** - `gt handoff` now uses skills format (#nqtqp)
+- **Crew workers push to main** - Documentation clarifies no PR workflow for crew
+- **Session names include town** - Mayor/Deacon sessions use town-prefixed names
+- **Formula semantics clarified** - Formulas are templates, not instructions
+- **Witness reports stopped** - No more routine Mayor reports (saves tokens)
 
 ### Fixed
-- execute-phase: Phase metadata (timing, wave info) now bundled into single commit instead of separate commits
 
-## [1.5.5] - 2025-01-15
+#### Daemon & Session Stability
+- **Thread-safety** - Added locks for agent session resume support
+- **Orphan daemon prevention** - File locking prevents duplicate daemons (#108)
+- **Zombie tmux cleanup** - Kill zombie sessions before recreating (#vve6k)
+- **Tmux exact matching** - `HasSession` uses exact match to prevent prefix collisions
+- **Health check fallback** - Prevents killing healthy sessions on tmux errors
 
-### Changed
-- README now documents the `research-project` → `define-requirements` flow (optional but recommended before `create-roadmap`)
-- Commands section reorganized into 7 grouped tables (Setup, Execution, Verification, Milestones, Phase Management, Session, Utilities) for easier scanning
-- Context Engineering table now includes `research/` and `REQUIREMENTS.md`
+#### Beads Integration
+- **Mayor/rig path** - Use correct path for beads to prevent prefix mismatch (#38)
+- **Agent bead creation** - Fixed during `gt rig add` (#32)
+- **bd daemon startup** - Circuit breaker and restart logic (#2f0p3)
+- **BEADS_DIR environment** - Correctly set for polecat hooks and cross-rig work
 
-## [1.5.4] - 2025-01-15
+#### Agent Workflows
+- **Default branch detection** - `gt done` no longer hardcodes 'main' (#42)
+- **Enter key retry** - Reliable Enter key delivery with retry logic (#53)
+- **SendKeys debounce** - Increased to 500ms for reliability
+- **MR bead closure** - Close beads after successful merge from queue (#52)
 
-### Changed
-- Research phase now loads REQUIREMENTS.md to focus research on concrete requirements (e.g., "email verification") rather than just high-level roadmap descriptions
+#### Installation & Setup
+- **Embedded formulas** - Copy formulas to new installations (#86)
+- **Vestigial cleanup** - Remove `rigs/` directory and `state.json` files
+- **Symlink preservation** - Workspace detection preserves symlink paths (#3, #75)
+- **Golangci-lint errors** - Resolved errcheck and gosec issues (#76)
 
-## [1.5.3] - 2025-01-15
+### Contributors
 
-### Changed
-- **execute-phase narration**: Orchestrator now describes what each wave builds before spawning agents, and summarizes what was built after completion. No more staring at opaque status updates.
-- **new-project flow**: Now offers two paths — research first (recommended) or define requirements directly (fast path for familiar domains)
-- **define-requirements**: Works without prior research. Gathers requirements through conversation when FEATURES.md doesn't exist.
+Thanks to all contributors for this release:
+- @kiwiupover - README updates (#109)
+- @michaellady - Convoy dashboard (#71), ResolveBeadsDir fix (#54)
+- @jsamuel1 - Dependency updates (#83)
+- @dannomayernotabot - Witness fixes (#87), daemon race condition (#64)
+- @markov-kernel - Mayor session hooks (#93), daemon init recommendation (#95)
+- @rawwerks - Multi-agent support (#107)
+- @jakehemmerle - Daemon orphan race condition (#108)
+- @danshapiro - Install role slots (#106), rig beads dir (#61)
+- @vessenes - Town session helpers (#91), install copy formulas (#86)
+- @kustrun - Init bugs (#34)
+- @austeane - README quickstart fix (#44)
+- @Avyukth - Patrol roles per-rig check (#26)
 
-### Removed
-- Dead `/gsd:status` command (referenced abandoned background agent model)
-- Unused `agent-history.md` template
-- `_archive/` directory with old execute-phase version
-
-## [1.5.2] - 2026-01-15
-
-### Added
-- Requirements traceability: roadmap phases now include `Requirements:` field listing which REQ-IDs they cover
-- plan-phase loads REQUIREMENTS.md and shows phase-specific requirements before planning
-- Requirements automatically marked Complete when phase finishes
-
-### Changed
-- Workflow preferences (mode, depth, parallelization) now asked in single prompt instead of 3 separate questions
-- define-requirements shows full requirements list inline before commit (not just counts)
-- Research-project and workflow aligned to both point to define-requirements as next step
-
-### Fixed
-- Requirements status now updated by orchestrator (commands) instead of subagent workflow, which couldn't determine phase completion
-
-## [1.5.1] - 2026-01-14
-
-### Changed
-- Research agents write their own files directly (STACK.md, FEATURES.md, ARCHITECTURE.md, PITFALLS.md) instead of returning results to orchestrator
-- Slimmed principles.md and load it dynamically in core commands
-
-## [1.5.0] - 2026-01-14
-
-### Added
-- New `/gsd:research-project` command for pre-roadmap ecosystem research — spawns parallel agents to investigate stack, features, architecture, and pitfalls before you commit to a roadmap
-- New `/gsd:define-requirements` command for scoping v1 requirements from research findings — transforms "what exists in this domain" into "what we're building"
-- Requirements traceability: phases now map to specific requirement IDs with 100% coverage validation
-
-### Changed
-- **BREAKING:** New project flow is now: `new-project → research-project → define-requirements → create-roadmap`
-- Roadmap creation now requires REQUIREMENTS.md and validates all v1 requirements are mapped to phases
-- Simplified questioning in new-project to four essentials (vision, core priority, boundaries, constraints)
-
-## [1.4.29] - 2026-01-14
-
-### Removed
-- Deleted obsolete `_archive/execute-phase.md` and `status.md` commands
-
-## [1.4.28] - 2026-01-14
+## [0.1.1] - 2026-01-02
 
 ### Fixed
-- Restored comprehensive checkpoint documentation with full examples for verification, decisions, and auth gates
-- Fixed execute-plan command to use fresh continuation agents instead of broken resume pattern
-- Rich checkpoint presentation formats now documented for all three checkpoint types
 
-### Changed
-- Slimmed execute-phase command to properly delegate checkpoint handling to workflow
-
-## [1.4.27] - 2025-01-14
-
-### Fixed
-- Restored "what to do next" commands after plan/phase execution completes — orchestrator pattern conversion had inadvertently removed the copy/paste-ready next-step routing
-
-## [1.4.26] - 2026-01-14
+- **Tmux keybindings scoped to Gas Town sessions** - C-b n/p no longer override default tmux behavior in non-GT sessions (#13)
 
 ### Added
-- Full changelog history backfilled from git (66 historical versions from 1.0.0 to 1.4.23)
 
-## [1.4.25] - 2026-01-14
+- **OSS project files** - CHANGELOG.md, .golangci.yml, RELEASING.md
+- **Version bump script** - `scripts/bump-version.sh` for releases
+- **Documentation fixes** - Corrected `gt rig add` and `gt crew add` CLI syntax (#6)
+- **Rig prefix routing** - Agent beads now use correct rig-specific prefixes (#11)
+- **Beads init fix** - Rig beads initialization targets correct database (#9)
 
-### Added
-- New `/gsd:whats-new` command shows changes since your installed version
-- VERSION file written during installation for version tracking
-- CHANGELOG.md now included in package installation
-
-## [1.4.24] - 2026-01-14
+## [0.1.0] - 2026-01-02
 
 ### Added
-- USER-SETUP.md template for external service configuration
 
-### Removed
-- **BREAKING:** ISSUES.md system (replaced by phase-scoped UAT issues and TODOs)
-
-## [1.4.23] - 2026-01-14
-
-### Changed
-- Removed dead ISSUES.md system code
-
-## [1.4.22] - 2026-01-14
-
-### Added
-- Subagent isolation for debug investigations with checkpoint support
-
-### Fixed
-- DEBUG_DIR path constant to prevent typos in debug workflow
-
-## [1.4.21] - 2026-01-14
-
-### Fixed
-- SlashCommand tool added to plan-fix allowed-tools
-
-## [1.4.20] - 2026-01-14
-
-### Fixed
-- Standardized debug file naming convention
-- Debug workflow now invokes execute-plan correctly
-
-## [1.4.19] - 2026-01-14
-
-### Fixed
-- Auto-diagnose issues instead of offering choice in plan-fix
-
-## [1.4.18] - 2026-01-14
-
-### Added
-- Parallel diagnosis before plan-fix execution
-
-## [1.4.17] - 2026-01-14
-
-### Changed
-- Redesigned verify-work as conversational UAT with persistent state
-
-## [1.4.16] - 2026-01-13
-
-### Added
-- Pre-execution summary for interactive mode in execute-plan
-- Pre-computed wave numbers at plan time
-
-## [1.4.15] - 2026-01-13
-
-### Added
-- Context rot explanation to README header
-
-## [1.4.14] - 2026-01-13
-
-### Changed
-- YOLO mode is now recommended default in new-project
-
-## [1.4.13] - 2026-01-13
-
-### Fixed
-- Brownfield flow documentation
-- Removed deprecated resume-task references
-
-## [1.4.12] - 2026-01-13
-
-### Changed
-- execute-phase is now recommended as primary execution command
-
-## [1.4.11] - 2026-01-13
-
-### Fixed
-- Checkpoints now use fresh continuation agents instead of resume
-
-## [1.4.10] - 2026-01-13
-
-### Changed
-- execute-plan converted to orchestrator pattern for performance
-
-## [1.4.9] - 2026-01-13
-
-### Changed
-- Removed subagent-only context from execute-phase orchestrator
-
-### Fixed
-- Removed "what's out of scope" question from discuss-phase
-
-## [1.4.8] - 2026-01-13
-
-### Added
-- TDD reasoning explanation restored to plan-phase docs
-
-## [1.4.7] - 2026-01-13
-
-### Added
-- Project state loading before execution in execute-phase
-
-### Fixed
-- Parallel execution marked as recommended, not experimental
-
-## [1.4.6] - 2026-01-13
-
-### Added
-- Checkpoint pause/resume for spawned agents
-- Deviation rules, commit rules, and workflow references to execute-phase
-
-## [1.4.5] - 2026-01-13
-
-### Added
-- Parallel-first planning with dependency graphs
-- Checkpoint-resume capability for long-running phases
-- `.claude/rules/` directory for auto-loaded contribution rules
-
-### Changed
-- execute-phase uses wave-based blocking execution
-
-## [1.4.4] - 2026-01-13
-
-### Fixed
-- Inline listing for multiple active debug sessions
-
-## [1.4.3] - 2026-01-13
-
-### Added
-- `/gsd:debug` command for systematic debugging with persistent state
-
-## [1.4.2] - 2026-01-13
-
-### Fixed
-- Installation verification step clarification
-
-## [1.4.1] - 2026-01-13
-
-### Added
-- Parallel phase execution via `/gsd:execute-phase`
-- Parallel-aware planning in `/gsd:plan-phase`
-- `/gsd:status` command for parallel agent monitoring
-- Parallelization configuration in config.json
-- Wave-based parallel execution with dependency graphs
-
-### Changed
-- Renamed `execute-phase.md` workflow to `execute-plan.md` for clarity
-- Plan frontmatter now includes `wave`, `depends_on`, `files_modified`, `autonomous`
-
-## [1.4.0] - 2026-01-12
-
-### Added
-- Full parallel phase execution system
-- Parallelization frontmatter in plan templates
-- Dependency analysis for parallel task scheduling
-- Agent history schema v1.2 with parallel execution support
-
-### Changed
-- Plans can now specify wave numbers and dependencies
-- execute-phase orchestrates multiple subagents in waves
-
-## [1.3.34] - 2026-01-11
-
-### Added
-- `/gsd:add-todo` and `/gsd:check-todos` for mid-session idea capture
-
-## [1.3.33] - 2026-01-11
-
-### Fixed
-- Consistent zero-padding for decimal phase numbers (e.g., 01.1)
-
-### Changed
-- Removed obsolete .claude-plugin directory
-
-## [1.3.32] - 2026-01-10
-
-### Added
-- `/gsd:resume-task` for resuming interrupted subagent executions
-
-## [1.3.31] - 2026-01-08
-
-### Added
-- Planning principles for security, performance, and observability
-- Pro patterns section in README
-
-## [1.3.30] - 2026-01-08
-
-### Added
-- verify-work option surfaces after plan execution
-
-## [1.3.29] - 2026-01-08
-
-### Added
-- `/gsd:verify-work` for conversational UAT validation
-- `/gsd:plan-fix` for fixing UAT issues
-- UAT issues template
-
-## [1.3.28] - 2026-01-07
-
-### Added
-- `--config-dir` CLI argument for multi-account setups
-- `/gsd:remove-phase` command
-
-### Fixed
-- Validation for --config-dir edge cases
-
-## [1.3.27] - 2026-01-07
-
-### Added
-- Recommended permissions mode documentation
-
-### Fixed
-- Mandatory verification enforced before phase/milestone completion routing
-
-## [1.3.26] - 2026-01-06
-
-### Added
-- Claude Code marketplace plugin support
-
-### Fixed
-- Phase artifacts now committed when created
-
-## [1.3.25] - 2026-01-06
-
-### Fixed
-- Milestone discussion context persists across /clear
-
-## [1.3.24] - 2026-01-06
-
-### Added
-- `CLAUDE_CONFIG_DIR` environment variable support
-
-## [1.3.23] - 2026-01-06
-
-### Added
-- Non-interactive install flags (`--global`, `--local`) for Docker/CI
-
-## [1.3.22] - 2026-01-05
-
-### Changed
-- Removed unused auto.md command
-
-## [1.3.21] - 2026-01-05
-
-### Changed
-- TDD features use dedicated plans for full context quality
-
-## [1.3.20] - 2026-01-05
-
-### Added
-- Per-task atomic commits for better AI observability
-
-## [1.3.19] - 2026-01-05
-
-### Fixed
-- Clarified create-milestone.md file locations with explicit instructions
-
-## [1.3.18] - 2026-01-05
-
-### Added
-- YAML frontmatter schema with dependency graph metadata
-- Intelligent context assembly via frontmatter dependency graph
-
-## [1.3.17] - 2026-01-04
-
-### Fixed
-- Clarified depth controls compression, not inflation in planning
-
-## [1.3.16] - 2026-01-04
-
-### Added
-- Depth parameter for planning thoroughness (`--depth=1-5`)
-
-## [1.3.15] - 2026-01-01
-
-### Fixed
-- TDD reference loaded directly in commands
-
-## [1.3.14] - 2025-12-31
-
-### Added
-- TDD integration with detection, annotation, and execution flow
-
-## [1.3.13] - 2025-12-29
-
-### Fixed
-- Restored deterministic bash commands
-- Removed redundant decision_gate
-
-## [1.3.12] - 2025-12-29
-
-### Fixed
-- Restored plan-format.md as output template
-
-## [1.3.11] - 2025-12-29
-
-### Changed
-- 70% context reduction for plan-phase workflow
-- Merged CLI automation into checkpoints
-- Compressed scope-estimation (74% reduction) and plan-phase.md (66% reduction)
-
-## [1.3.10] - 2025-12-29
-
-### Fixed
-- Explicit plan count check in offer_next step
-
-## [1.3.9] - 2025-12-27
-
-### Added
-- Evolutionary PROJECT.md system with incremental updates
-
-## [1.3.8] - 2025-12-18
-
-### Added
-- Brownfield/existing projects section in README
-
-## [1.3.7] - 2025-12-18
-
-### Fixed
-- Improved incremental codebase map updates
-
-## [1.3.6] - 2025-12-18
-
-### Added
-- File paths included in codebase mapping output
-
-## [1.3.5] - 2025-12-17
-
-### Fixed
-- Removed arbitrary 100-line limit from codebase mapping
-
-## [1.3.4] - 2025-12-17
-
-### Fixed
-- Inline code for Next Up commands (avoids nesting ambiguity)
-
-## [1.3.3] - 2025-12-17
-
-### Fixed
-- Check PROJECT.md not .planning/ directory for existing project detection
-
-## [1.3.2] - 2025-12-17
-
-### Added
-- Git commit step to map-codebase workflow
-
-## [1.3.1] - 2025-12-17
-
-### Added
-- `/gsd:map-codebase` documentation in help and README
-
-## [1.3.0] - 2025-12-17
-
-### Added
-- `/gsd:map-codebase` command for brownfield project analysis
-- Codebase map templates (stack, architecture, structure, conventions, testing, integrations, concerns)
-- Parallel Explore agent orchestration for codebase analysis
-- Brownfield integration into GSD workflows
-
-### Changed
-- Improved continuation UI with context and visual hierarchy
-
-### Fixed
-- Permission errors for non-DSP users (removed shell context)
-- First question is now freeform, not AskUserQuestion
-
-## [1.2.13] - 2025-12-17
-
-### Added
-- Improved continuation UI with context and visual hierarchy
-
-## [1.2.12] - 2025-12-17
-
-### Fixed
-- First question should be freeform, not AskUserQuestion
-
-## [1.2.11] - 2025-12-17
-
-### Fixed
-- Permission errors for non-DSP users (removed shell context)
-
-## [1.2.10] - 2025-12-16
-
-### Fixed
-- Inline command invocation replaced with clear-then-paste pattern
-
-## [1.2.9] - 2025-12-16
-
-### Fixed
-- Git init runs in current directory
-
-## [1.2.8] - 2025-12-16
-
-### Changed
-- Phase count derived from work scope, not arbitrary limits
-
-## [1.2.7] - 2025-12-16
-
-### Fixed
-- AskUserQuestion mandated for all exploration questions
-
-## [1.2.6] - 2025-12-16
-
-### Changed
-- Internal refactoring
-
-## [1.2.5] - 2025-12-16
-
-### Changed
-- `<if mode>` tags for yolo/interactive branching
-
-## [1.2.4] - 2025-12-16
-
-### Fixed
-- Stale CONTEXT.md references updated to new vision structure
-
-## [1.2.3] - 2025-12-16
-
-### Fixed
-- Enterprise language removed from help and discuss-milestone
-
-## [1.2.2] - 2025-12-16
-
-### Fixed
-- new-project completion presented inline instead of as question
-
-## [1.2.1] - 2025-12-16
-
-### Fixed
-- AskUserQuestion restored for decision gate in questioning flow
-
-## [1.2.0] - 2025-12-15
-
-### Changed
-- Research workflow implemented as Claude Code context injection
-
-## [1.1.2] - 2025-12-15
-
-### Fixed
-- YOLO mode now skips confirmation gates in plan-phase
-
-## [1.1.1] - 2025-12-15
-
-### Added
-- README documentation for new research workflow
-
-## [1.1.0] - 2025-12-15
-
-### Added
-- Pre-roadmap research workflow
-- `/gsd:research-phase` for niche domain ecosystem discovery
-- `/gsd:research-project` command with workflow and templates
-- `/gsd:create-roadmap` command with research-aware workflow
-- Research subagent prompt templates
-
-### Changed
-- new-project split to only create PROJECT.md + config.json
-- Questioning rewritten as thinking partner, not interviewer
-
-## [1.0.11] - 2025-12-15
-
-### Added
-- `/gsd:research-phase` for niche domain ecosystem discovery
-
-## [1.0.10] - 2025-12-15
-
-### Fixed
-- Scope creep prevention in discuss-phase command
-
-## [1.0.9] - 2025-12-15
-
-### Added
-- Phase CONTEXT.md loaded in plan-phase command
-
-## [1.0.8] - 2025-12-15
-
-### Changed
-- PLAN.md included in phase completion commits
-
-## [1.0.7] - 2025-12-15
-
-### Added
-- Path replacement for local installs
-
-## [1.0.6] - 2025-12-15
-
-### Changed
-- Internal improvements
-
-## [1.0.5] - 2025-12-15
-
-### Added
-- Global/local install prompt during setup
-
-### Fixed
-- Bin path fixed (removed ./)
-- .DS_Store ignored
-
-## [1.0.4] - 2025-12-15
-
-### Fixed
-- Bin name and circular dependency removed
-
-## [1.0.3] - 2025-12-15
-
-### Added
-- TDD guidance in planning workflow
-
-## [1.0.2] - 2025-12-15
-
-### Added
-- Issue triage system to prevent deferred issue pile-up
-
-## [1.0.1] - 2025-12-15
-
-### Added
-- Initial npm package release
-
-## [1.0.0] - 2025-12-14
-
-### Added
-- Initial release of GSD (Get Shit Done) meta-prompting system
-- Core slash commands: `/gsd:new-project`, `/gsd:discuss-phase`, `/gsd:plan-phase`, `/gsd:execute-phase`
-- PROJECT.md and STATE.md templates
-- Phase-based development workflow
-- YOLO mode for autonomous execution
-- Interactive mode with checkpoints
-
-[Unreleased]: https://github.com/glittercowboy/get-shit-done/compare/v1.9.0...HEAD
-[1.9.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.9.0
-[1.8.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.8.0
-[1.7.1]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.7.1
-[1.7.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.7.0
-[1.6.4]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.6.4
-[1.6.3]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.6.3
-[1.6.2]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.6.2
-[1.6.1]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.6.1
-[1.6.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.6.0
-[1.5.30]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.30
-[1.5.29]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.29
-[1.5.28]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.28
-[1.5.27]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.27
-[1.5.26]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.26
-[1.5.25]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.25
-[1.5.24]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.24
-[1.5.23]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.23
-[1.5.22]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.22
-[1.5.21]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.21
-[1.5.20]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.20
-[1.5.19]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.19
-[1.5.18]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.18
-[1.5.17]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.17
-[1.5.16]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.16
-[1.5.15]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.15
-[1.5.14]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.14
-[1.5.13]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.13
-[1.5.12]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.12
-[1.5.11]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.11
-[1.5.10]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.10
-[1.5.9]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.9
-[1.5.8]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.8
-[1.5.7]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.7
-[1.5.6]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.6
-[1.5.5]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.5
-[1.5.4]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.4
-[1.5.3]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.3
-[1.5.2]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.2
-[1.5.1]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.1
-[1.5.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.5.0
-[1.4.29]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.29
-[1.4.28]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.28
-[1.4.27]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.27
-[1.4.26]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.26
-[1.4.25]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.25
-[1.4.24]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.24
-[1.4.23]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.23
-[1.4.22]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.22
-[1.4.21]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.21
-[1.4.20]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.20
-[1.4.19]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.19
-[1.4.18]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.18
-[1.4.17]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.17
-[1.4.16]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.16
-[1.4.15]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.15
-[1.4.14]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.14
-[1.4.13]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.13
-[1.4.12]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.12
-[1.4.11]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.11
-[1.4.10]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.10
-[1.4.9]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.9
-[1.4.8]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.8
-[1.4.7]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.7
-[1.4.6]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.6
-[1.4.5]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.5
-[1.4.4]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.4
-[1.4.3]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.3
-[1.4.2]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.2
-[1.4.1]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.1
-[1.4.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.4.0
-[1.3.34]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.34
-[1.3.33]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.33
-[1.3.32]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.32
-[1.3.31]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.31
-[1.3.30]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.30
-[1.3.29]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.29
-[1.3.28]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.28
-[1.3.27]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.27
-[1.3.26]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.26
-[1.3.25]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.25
-[1.3.24]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.24
-[1.3.23]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.23
-[1.3.22]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.22
-[1.3.21]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.21
-[1.3.20]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.20
-[1.3.19]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.19
-[1.3.18]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.18
-[1.3.17]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.17
-[1.3.16]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.16
-[1.3.15]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.15
-[1.3.14]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.14
-[1.3.13]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.13
-[1.3.12]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.12
-[1.3.11]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.11
-[1.3.10]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.10
-[1.3.9]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.9
-[1.3.8]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.8
-[1.3.7]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.7
-[1.3.6]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.6
-[1.3.5]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.5
-[1.3.4]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.4
-[1.3.3]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.3
-[1.3.2]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.2
-[1.3.1]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.1
-[1.3.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.3.0
-[1.2.13]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.13
-[1.2.12]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.12
-[1.2.11]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.11
-[1.2.10]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.10
-[1.2.9]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.9
-[1.2.8]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.8
-[1.2.7]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.7
-[1.2.6]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.6
-[1.2.5]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.5
-[1.2.4]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.4
-[1.2.3]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.3
-[1.2.2]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.2
-[1.2.1]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.1
-[1.2.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.2.0
-[1.1.2]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.1.2
-[1.1.1]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.1.1
-[1.1.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.1.0
-[1.0.11]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.11
-[1.0.10]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.10
-[1.0.9]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.9
-[1.0.8]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.8
-[1.0.7]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.7
-[1.0.6]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.6
-[1.0.5]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.5
-[1.0.4]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.4
-[1.0.3]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.3
-[1.0.2]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.2
-[1.0.1]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.1
-[1.0.0]: https://github.com/glittercowboy/get-shit-done/releases/tag/v1.0.0
+Initial public release of Gas Town - a multi-agent workspace manager for Claude Code.
+
+#### Core Architecture
+- **Town structure** - Hierarchical workspace with rigs, crews, and polecats
+- **Rig management** - `gt rig add/list/remove` for project containers
+- **Crew workspaces** - `gt crew add` for persistent developer workspaces
+- **Polecat workers** - Transient agent workers managed by Witness
+
+#### Agent Roles
+- **Mayor** - Global coordinator for cross-rig work
+- **Deacon** - Town-level lifecycle patrol and heartbeat
+- **Witness** - Per-rig polecat lifecycle manager
+- **Refinery** - Merge queue processor with code review
+- **Crew** - Persistent developer workspaces
+- **Polecat** - Transient worker agents
+
+#### Work Management
+- **Convoy system** - `gt convoy create/list/status` for tracking related work
+- **Sling workflow** - `gt sling <bead> <rig>` to assign work to agents
+- **Hook mechanism** - Work attached to agent hooks for pickup
+- **Molecule workflows** - Formula-based multi-step task execution
+
+#### Communication
+- **Mail system** - `gt mail inbox/send/read` for agent messaging
+- **Escalation protocol** - `gt escalate` with severity levels
+- **Handoff mechanism** - `gt handoff` for context-preserving session cycling
+
+#### Integration
+- **Beads integration** - Issue tracking via beads (`bd` commands)
+- **Tmux sessions** - Agent sessions in tmux with theming
+- **GitHub CLI** - PR creation and merge queue via `gh`
+
+#### Developer Experience
+- **Status dashboard** - `gt status` for town overview
+- **Session cycling** - `C-b n/p` to navigate between agents
+- **Activity feed** - `gt feed` for real-time event stream
+- **Nudge system** - `gt nudge` for reliable message delivery to sessions
+
+### Infrastructure
+- **Daemon mode** - Background lifecycle management
+- **npm package** - Cross-platform binary distribution
+- **GitHub Actions** - CI/CD workflows for releases
+- **GoReleaser** - Multi-platform binary builds
