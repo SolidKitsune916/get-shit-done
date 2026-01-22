@@ -1,3 +1,46 @@
+# GetGasDone
+
+**GSD (Get Shit Done) + Gas Town Integration**
+
+GetGasDone combines GSD's planning and roadmapping capabilities with Gas Town's multi-agent orchestration system for complete project lifecycle management.
+
+## What is GetGasDone?
+
+GetGasDone integrates two powerful systems:
+
+- **GSD (Get Shit Done)** - Deep questioning, research, requirements definition, and roadmap creation
+- **Gas Town** - Multi-agent orchestration with persistent work tracking via git-backed hooks
+
+**Workflow:**
+1. Use GSD to plan your project (questioning → research → requirements → roadmap)
+2. Hand off planning artifacts to Gas Town's Mayor
+3. Execute via multi-agent orchestration with persistent state
+
+## Quick Start
+
+**See [INSTALLATION.md](INSTALLATION.md) for complete installation instructions.**
+
+```bash
+# Install GSD
+npm install -g get-shit-done-cc
+
+# Install Gas Town
+go install github.com/steveyegge/gastown/cmd/gt@latest
+export PATH="$PATH:$HOME/go/bin"
+
+# Setup your first project
+/gsd:setup
+/gsd:new-project
+```
+
+## Documentation
+
+- **[INSTALLATION.md](INSTALLATION.md)** - Complete installation guide
+- **[get-shit-done/references/gastown-integration.md](get-shit-done/references/gastown-integration.md)** - Integration workflow guide
+- **[AUTOPILOT-GUIDE.md](AUTOPILOT-GUIDE.md)** - GSD autopilot usage
+
+---
+
 # Gas Town
 
 **Multi-agent orchestration system for Claude Code with persistent work tracking**
