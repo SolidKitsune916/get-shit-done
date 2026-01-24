@@ -697,6 +697,41 @@ Orchestrator provides:
 
 Parse and confirm understanding before proceeding.
 
+## Step 1.5: Load Prior Learnings
+
+Check for accumulated learnings from prior milestones or projects:
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for research context:
+
+1. **Technical Discoveries → Known technology patterns**
+   - Prior stack decisions and outcomes
+   - Example: "Convex worked well for real-time, but has cold start latency"
+
+2. **What Doesn't Work → Research anti-patterns**
+   - Technologies or approaches that failed before
+   - Example: "Polling-based real-time caused battery issues on mobile"
+
+3. **What Works → Proven patterns**
+   - Technologies that worked well
+   - Example: "React Query for server state eliminated cache bugs"
+
+4. **Phase Learnings → Prior research findings**
+   - Relevant discoveries from similar domains
+   - Example: "Auth domain always requires password reset flow"
+
+**How to apply during research:**
+- Cross-reference findings against prior learnings
+- Flag contradictions between new research and prior discoveries
+- Avoid recommending approaches listed in "What Doesn't Work"
+- Consider proven patterns from "What Works" as starting points
+- Don't let prior learnings override current evidence (they're context, not constraints)
+
+**If file missing:** Proceed without learnings context (new project).
+
 ## Step 2: Identify Research Domains
 
 Based on project description, identify what needs investigating:
@@ -841,6 +876,7 @@ When research cannot proceed:
 
 Research is complete when:
 
+- [ ] Prior learnings loaded (if exists)
 - [ ] Domain ecosystem surveyed
 - [ ] Technology stack recommended with rationale
 - [ ] Feature landscape mapped (table stakes, differentiators, anti-features)

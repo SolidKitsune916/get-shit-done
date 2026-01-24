@@ -164,9 +164,9 @@ func runDown(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	// Phase 2a: Stop refineries
+	// Phase 2a: Stop refineries (use town-identified session names)
 	for _, rigName := range rigs {
-		sessionName := fmt.Sprintf("gt-%s-refinery", rigName)
+		sessionName := session.RefinerySessionName(rigName, townRoot)
 		if downDryRun {
 			if running, _ := t.HasSession(sessionName); running {
 				printDownStatus(fmt.Sprintf("Refinery (%s)", rigName), true, "would stop")
@@ -184,9 +184,9 @@ func runDown(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	// Phase 2b: Stop witnesses
+	// Phase 2b: Stop witnesses (use town-identified session names)
 	for _, rigName := range rigs {
-		sessionName := fmt.Sprintf("gt-%s-witness", rigName)
+		sessionName := session.WitnessSessionName(rigName, townRoot)
 		if downDryRun {
 			if running, _ := t.HasSession(sessionName); running {
 				printDownStatus(fmt.Sprintf("Witness (%s)", rigName), true, "would stop")
@@ -205,7 +205,13 @@ func runDown(cmd *cobra.Command, args []string) error {
 	}
 
 	// Phase 3: Stop town-level sessions (Mayor, Boot, Deacon)
-	for _, ts := range session.TownSessions() {
+	// Use town-identified session names to avoid killing sessions from other towns
+	townSessions := []session.TownSession{
+		{"Mayor", session.MayorSessionName(townRoot)},
+		{"Boot", boot.SessionName},
+		{"Deacon", session.DeaconSessionName(townRoot)},
+	}
+	for _, ts := range townSessions {
 		if downDryRun {
 			if running, _ := t.HasSession(ts.SessionID); running {
 				printDownStatus(ts.Name, true, "would stop")

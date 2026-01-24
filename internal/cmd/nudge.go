@@ -138,10 +138,12 @@ func runNudge(cmd *cobra.Command, args []string) error {
 		if roleInfo.Rig == "" {
 			return fmt.Errorf("cannot determine rig for %s shortcut (not in a rig context)", target)
 		}
+		// Get town root for town-identified session names
+		townRoot, _ := workspace.FindFromCwd()
 		if target == "witness" {
-			target = session.WitnessSessionName(roleInfo.Rig)
+			target = session.WitnessSessionName(roleInfo.Rig, townRoot)
 		} else {
-			target = session.RefinerySessionName(roleInfo.Rig)
+			target = session.RefinerySessionName(roleInfo.Rig, townRoot)
 		}
 	}
 
@@ -483,9 +485,11 @@ func addressToAgentBeadID(address string) string {
 
 	switch role {
 	case "witness":
-		return fmt.Sprintf("gt-%s-witness", rig)
+		townRoot, _ := workspace.FindFromCwd()
+		return session.WitnessSessionName(rig, townRoot)
 	case "refinery":
-		return fmt.Sprintf("gt-%s-refinery", rig)
+		townRoot, _ := workspace.FindFromCwd()
+		return session.RefinerySessionName(rig, townRoot)
 	default:
 		// Assume polecat
 		if strings.HasPrefix(role, "crew/") {

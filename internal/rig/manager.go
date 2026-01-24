@@ -715,6 +715,9 @@ func (m *Manager) initAgentBeads(rigPath, rigName, prefix string) error {
 	// Town-level agents (Mayor, Deacon) are created by gt install in town beads.
 	// Use ResolveBeadsDir to follow redirect files for tracked beads.
 	rigBeadsDir := beads.ResolveBeadsDir(rigPath)
+	// Use NewWithBeadsDir to explicitly set BEADS_DIR to this rig's beads directory.
+	// This ensures bd commands use the correct database and prefix config for this rig,
+	// preventing validation against other rigs' prefixes when adding multiple rigs.
 	bd := beads.NewWithBeadsDir(rigPath, rigBeadsDir)
 
 	// Define rig-level agents to create

@@ -56,6 +56,36 @@ Parse file paths into a list for processing. Track progress counters:
 - errors = 0
 </step>
 
+<step name="load_learnings">
+**Load prior learnings for entity generation context.**
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for entity creation:
+
+1. **Technical Discoveries → Known file purposes**
+   - Prior understanding of key modules
+   - Example: "auth.ts handles both session and JWT tokens"
+
+2. **What Doesn't Work → Known issues with files**
+   - Files with known bugs or gotchas
+   - Example: "db.ts connection pool leaks on hot reload"
+
+3. **Dependencies & Gotchas → Integration notes**
+   - How files interact with each other
+   - Example: "middleware.ts must be imported before routes"
+
+**How to apply during entity generation:**
+- Reference known file purposes when writing Purpose section
+- Include known gotchas in Notes section
+- Cross-reference dependency information for Dependencies section
+- Flag files mentioned in "What Doesn't Work"
+
+**If file missing:** Proceed without learnings context.
+</step>
+
 <step name="process_each_file">
 For each file path:
 
@@ -225,6 +255,7 @@ Determine entity type from file path and content:
 <success_criteria>
 Entity generation complete when:
 
+- [ ] Prior learnings loaded (if exists)
 - [ ] All file paths processed
 - [ ] Each new entity written to `.planning/intel/entities/{slug}.md`
 - [ ] Entity markdown follows template exactly

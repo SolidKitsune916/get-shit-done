@@ -174,6 +174,48 @@ git commit -m "docs({phase}): add root causes from diagnosis"
 ```
 </step>
 
+<step name="update_learnings">
+**Document root causes in LEARNINGS.md for future iterations.**
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append diagnosis learnings
+fi
+```
+
+**What to document:**
+
+1. **Root Causes → Add to "What Doesn't Work"**
+   - Pattern that caused the bug
+   - Example: "useEffect without dependency array causes infinite re-renders"
+
+2. **Files Involved → Add to "Dependencies & Gotchas"**
+   - Which files had the issues
+   - Example: "CommentList.tsx - missing dependency in useEffect"
+
+3. **Common Patterns → Add to "Prompt Tuning Signs" (if pattern is recurring)**
+   - If multiple gaps share a root cause pattern
+   - Example: "Always include all state variables in useEffect dependencies"
+
+4. **Diagnosis Entry → Add to "Phase Learnings"**
+
+```markdown
+### Phase N: {name} (DIAGNOSIS)
+- **Gaps Diagnosed:** {count}
+- **Common Root Cause:** {most frequent pattern}
+- **Files Involved:** {list of files}
+- **Prevention:** {how to avoid in future}
+```
+
+**Include in commit:**
+If `COMMIT_PLANNING_DOCS=true`, update commit to include `.planning/LEARNINGS.md`:
+
+```bash
+git add .planning/LEARNINGS.md 2>/dev/null
+git commit --amend --no-edit  # Add to previous commit
+```
+</step>
+
 <step name="report_results">
 **Report diagnosis results and hand off:**
 
@@ -239,6 +281,7 @@ Do NOT offer manual next steps - verify-work handles the rest.
 - [ ] Debug agents spawned in parallel
 - [ ] Root causes collected from all agents
 - [ ] UAT.md gaps updated with artifacts and missing
+- [ ] LEARNINGS.md updated with root causes
 - [ ] Debug sessions saved to ${DEBUG_DIR}/
 - [ ] Hand off to verify-work for automatic planning
 </success_criteria>

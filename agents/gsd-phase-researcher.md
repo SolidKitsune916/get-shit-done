@@ -472,6 +472,39 @@ git check-ignore -q .planning 2>/dev/null && COMMIT_PLANNING_DOCS=false
 
 Parse CONTEXT.md content before proceeding to research.
 
+## Step 1.5: Load Prior Learnings
+
+Check for accumulated learnings from previous iterations (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for research context:
+
+1. **Technical Discoveries → Known codebase patterns**
+   - Prior research may have identified stack components
+   - Example: "Project uses Drizzle ORM" — don't research ORMs, research Drizzle
+
+2. **What Works → Proven approaches**
+   - Patterns that succeeded in prior phases
+   - Example: "Component library works well with this project" — build on that
+
+3. **What Doesn't Work → Research warnings**
+   - Libraries or patterns that caused issues
+   - Example: "Library X had compatibility issues" — note as pitfall
+
+4. **Phase Learnings → Prior research on similar phases**
+   - Check for entries about related technology domains
+   - Apply lessons from similar prior research
+
+**How to apply during research:**
+- Skip researching decisions already documented in learnings
+- Focus depth on areas learnings marked as uncertain
+- Reference prior technical discoveries as constraints
+- Check if learnings already answer your research questions
+- Avoid recommending approaches that prior learnings flagged as problematic
+
 ## Step 2: Identify Research Domains
 
 Based on phase description, identify what needs investigating:
@@ -544,6 +577,43 @@ Phase ${PHASE}: ${PHASE_NAME}
 - Architecture patterns documented
 - Pitfalls catalogued"
 ```
+
+## Step 6.5: Update Learnings
+
+Document research discoveries in LEARNINGS.md:
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append research learnings
+fi
+```
+
+**What to document:**
+
+1. **Standard Stack → Add to "Technical Discoveries"**
+   - Key technology decisions
+   - Example: "Phase X uses Drizzle ORM with PostgreSQL"
+
+2. **Pitfalls → Add to "What Doesn't Work"**
+   - Discovered anti-patterns
+   - Example: "Don't use library X with framework Y — compatibility issues"
+
+3. **Research Method → Add to "What Works" (if notably effective)**
+   - What research approach worked well
+   - Example: "Context7 documentation was comprehensive for this library"
+
+4. **Phase Learning Entry → Add to "Phase Learnings"**
+
+```markdown
+### Phase N: {name} (RESEARCH)
+- **Stack Decided:** {key technologies}
+- **Patterns:** {architecture decisions}
+- **Pitfalls Identified:** {things to avoid}
+- **Confidence:** {HIGH/MEDIUM/LOW}
+```
+
+**Include in commit:**
+If `COMMIT_PLANNING_DOCS=true`, include `.planning/LEARNINGS.md` in the research commit.
 
 ## Step 7: Return Structured Result
 

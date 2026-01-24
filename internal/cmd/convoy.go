@@ -344,6 +344,8 @@ func runConvoyCreate(cmd *cobra.Command, args []string) error {
 
 	createCmd := exec.Command("bd", createArgs...)
 	createCmd.Dir = townBeads
+	// Explicitly set BEADS_DIR to ensure bd reads config from the correct location
+	createCmd.Env = append(os.Environ(), "BEADS_DIR="+townBeads)
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
 	createCmd.Stdout = &stdout
@@ -362,6 +364,8 @@ func runConvoyCreate(cmd *cobra.Command, args []string) error {
 		depArgs := []string{"dep", "add", convoyID, issueID, "--type=tracks"}
 		depCmd := exec.Command("bd", depArgs...)
 		depCmd.Dir = townBeads
+		// Explicitly set BEADS_DIR to ensure bd reads config from the correct location
+		depCmd.Env = append(os.Environ(), "BEADS_DIR="+townBeads)
 		var depStderr bytes.Buffer
 		depCmd.Stderr = &depStderr
 

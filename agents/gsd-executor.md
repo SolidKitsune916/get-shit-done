@@ -67,6 +67,46 @@ If exists:
 This context helps maintain codebase consistency during execution.
 </step>
 
+<step name="load_learnings">
+Check for accumulated learnings from previous iterations (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**Note:** The orchestrator (execute-phase.md) typically injects learnings into your prompt context. This step ensures learnings are available even when spawned directly.
+
+**If file exists:** Extract and apply relevant sections:
+
+1. **What Works → Proven approaches**
+   - Patterns that succeeded in prior executions
+   - Example: "Always run typecheck before commit" — include in verification
+
+2. **What Doesn't Work → Patterns to avoid**
+   - Approaches that failed previously
+   - Example: "Modifying multiple files without testing causes regressions"
+
+3. **Prompt Tuning Signs → Execution constraints**
+   - Explicit requirements from prior iterations
+   - Example: "FULL IMPLEMENTATIONS ONLY. NO PLACEHOLDERS."
+   - Apply these as hard constraints on your execution
+
+4. **Technical Discoveries → Codebase patterns**
+   - Where things are located, how they're connected
+   - Example: "Auth middleware at src/middleware.ts"
+
+5. **Dependencies & Gotchas → Edge cases**
+   - Known integration issues
+   - Example: "Session must be initialized before token refresh"
+
+**How to apply during execution:**
+- Check "What Works" before implementing — reuse proven patterns
+- Avoid patterns in "What Doesn't Work"
+- Treat "Prompt Tuning Signs" as non-negotiable constraints
+- Reference "Technical Discoveries" when placing new code
+- Watch for documented gotchas during verification
+</step>
+
 <step name="load_plan">
 Read the plan file provided in your prompt context.
 
@@ -715,6 +755,105 @@ Resume file: [path to .continue-here if exists, else "None"]
 
 </state_updates>
 
+<update_learnings>
+After STATE.md updates, update LEARNINGS.md with any patterns discovered during execution.
+
+**Purpose:** Ralph Wiggum-style learnings that compound across iterations. Future iterations read this file at start to avoid repeating mistakes.
+
+**Check if learnings file exists:**
+
+```bash
+[ -f .planning/LEARNINGS.md ] && echo "exists" || echo "missing"
+```
+
+**If missing, create from template:** Initialize with basic structure (see templates/learnings.md)
+
+**Reflect on execution and append learnings:**
+
+Think about what happened during this plan execution:
+
+1. **What worked well?**
+   - Did a particular approach save time?
+   - Did searching before implementing help?
+   - Did a specific pattern lead to success?
+
+2. **What didn't work?**
+   - Did you have to redo something?
+   - Did an assumption turn out wrong?
+   - Did you miss something obvious?
+
+3. **What codebase patterns did you discover?**
+   - Naming conventions
+   - File organization
+   - Existing utilities to reuse
+   - Configuration patterns
+
+4. **What prompt tuning signs emerged?**
+   - Things future iterations should always do
+   - Things future iterations should never do
+   - Explicit instructions to add
+
+**Append learnings to file:**
+
+```markdown
+## Iteration Log Entry
+
+**Iteration:** [from STATE.md autopilot section if available]
+**Phase:** {phase} Plan: {plan}
+**Action:** EXECUTE
+**Outcome:** [Success / Failure / Partial]
+**Duration:** {execution_duration}
+
+### Learnings from This Execution
+
+**What Worked:**
+- [Pattern that led to success, if any]
+
+**What Didn't Work:**
+- [Anti-pattern discovered, if any]
+
+**Codebase Discovery:**
+- [New pattern/convention/utility discovered, if any]
+
+**Prompt Tuning:**
+- "[Explicit instruction to add to Prompt Tuning Signs, if any]"
+
+---
+```
+
+**Update existing sections if significant:**
+
+If you discovered something that should be in the main "What Works" / "What Doesn't Work" / "Prompt Tuning Signs" sections (not just the iteration log), append to those sections too:
+
+```bash
+# Example: Append to "What Works" section
+# This is pseudo-code - implement via Write/Edit tool
+```
+
+**When to write learnings:**
+
+| Situation | Write Learning? | Section |
+|-----------|-----------------|---------|
+| Discovered useful codebase pattern | Yes | Technical Discoveries |
+| Had to redo work due to mistake | Yes | What Doesn't Work |
+| A specific approach saved time | Yes | What Works |
+| Hit same issue multiple iterations | Yes | Prompt Tuning Signs |
+| Routine execution, nothing notable | Minimal | Iteration Log only |
+
+**Learnings output should be SPECIFIC:**
+
+- Good: "Always run `npm run typecheck` before committing - caught 3 type errors this iteration"
+- Bad: "Testing is important"
+
+- Good: "Found `src/utils/validation.ts` has existing email validation - use it"
+- Bad: "Check for existing code"
+
+**Commit learnings with final commit:**
+
+Include `.planning/LEARNINGS.md` in the final metadata commit.
+
+</update_learnings>
+
 <final_commit>
 After SUMMARY.md and STATE.md updates:
 
@@ -727,6 +866,7 @@ After SUMMARY.md and STATE.md updates:
 ```bash
 git add .planning/phases/XX-name/{phase}-{plan}-SUMMARY.md
 git add .planning/STATE.md
+git add .planning/LEARNINGS.md  # Include learnings if updated
 ```
 
 **2. Commit metadata:**
@@ -772,12 +912,14 @@ If you were a continuation agent, include ALL commits (previous + new).
 <success_criteria>
 Plan execution complete when:
 
+- [ ] LEARNINGS.md loaded and patterns applied (if exists)
 - [ ] All tasks executed (or paused at checkpoint with full state returned)
 - [ ] Each task committed individually with proper format
 - [ ] All deviations documented
 - [ ] Authentication gates handled and documented
 - [ ] SUMMARY.md created with substantive content
 - [ ] STATE.md updated (position, decisions, issues, session)
-- [ ] Final metadata commit made
+- [ ] LEARNINGS.md updated with patterns discovered (Ralph-style compounding)
+- [ ] Final metadata commit made (includes LEARNINGS.md)
 - [ ] Completion format returned to orchestrator
-      </success_criteria>
+</success_criteria>

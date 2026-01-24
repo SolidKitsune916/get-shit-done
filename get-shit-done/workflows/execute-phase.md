@@ -67,6 +67,36 @@ git check-ignore -q .planning 2>/dev/null && COMMIT_PLANNING_DOCS=false
 Store `COMMIT_PLANNING_DOCS` for use in git operations.
 </step>
 
+<step name="load_learnings">
+Load accumulated learnings to pass to executor agents (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract key sections for executor context:
+
+1. **Prompt Tuning Signs → Explicit constraints**
+   - These become mandatory instructions for executors
+   - Example: "Always run typecheck before commit"
+
+2. **What Works → Preferred approaches**
+   - Patterns to follow during execution
+   - Example: "Small atomic commits verify faster"
+
+3. **What Doesn't Work → Anti-patterns to avoid**
+   - Warn executors about known pitfalls
+   - Example: "Don't skip tests even for small changes"
+
+4. **Technical Discoveries → Codebase knowledge**
+   - Pass relevant codebase patterns
+   - Example: "Auth tokens in src/lib/auth"
+
+**Store as LEARNINGS_CONTEXT** for injection into executor agent prompts.
+
+**If file missing:** Continue without learnings context. First iteration will create the file.
+</step>
+
 <step name="validate_phase">
 Confirm phase exists and has plans:
 
@@ -199,6 +229,7 @@ Execute each wave in sequence. Autonomous plans within a wave run in parallel.
    PLAN_CONTENT=$(cat "{plan_path}")
    STATE_CONTENT=$(cat .planning/STATE.md)
    CONFIG_CONTENT=$(cat .planning/config.json 2>/dev/null)
+   LEARNINGS_CONTENT=$(cat .planning/LEARNINGS.md 2>/dev/null)
    ```
 
    Use Task tool with multiple parallel calls. Each agent gets prompt with inlined content:
@@ -216,6 +247,17 @@ Execute each wave in sequence. Autonomous plans within a wave run in parallel.
    @~/.claude/get-shit-done/references/checkpoints.md
    @~/.claude/get-shit-done/references/tdd.md
    </execution_context>
+
+   <learnings>
+   Apply these accumulated patterns (if present):
+   {learnings_content}
+
+   Key constraints to follow:
+   - Apply "Prompt Tuning Signs" as explicit rules
+   - Use "What Works" patterns when choosing approaches
+   - Avoid "What Doesn't Work" anti-patterns
+   - Reference "Technical Discoveries" for codebase knowledge
+   </learnings>
 
    <context>
    Plan:

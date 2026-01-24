@@ -155,7 +155,10 @@ func ParseAgentFields(description string) *AgentFields {
 // is connected to.
 func (b *Beads) CreateAgentBead(id, title string, fields *AgentFields) (*Issue, error) {
 	// Resolve where this bead will actually be written (handles multi-repo routing)
-	targetDir := ResolveRoutingTarget(b.getTownRoot(), id, b.getResolvedBeadsDir())
+	// Use resolved beads dir as fallback to ensure we use the correct database
+	// when creating agent beads for new rigs (before routes are added).
+	resolvedBeadsDir := b.getResolvedBeadsDir()
+	targetDir := ResolveRoutingTarget(b.getTownRoot(), id, resolvedBeadsDir)
 
 	// Ensure target database has custom types configured
 	// This is cached (sentinel file + in-memory) so repeated calls are fast
@@ -182,7 +185,19 @@ func (b *Beads) CreateAgentBead(id, title string, fields *AgentFields) (*Issue, 
 		args = append(args, "--actor="+actor)
 	}
 
-	out, err := b.run(args...)
+	// When creating agent beads, ensure we use the targetDir's database.
+	// This is critical when adding a second rig - routing might not be set up yet,
+	// so we must use the resolved beads directory directly to avoid validation
+	// against the wrong rig's prefix config.
+	// Use the targetDir directly by creating a new Beads wrapper with the correct BEADS_DIR.
+	// This ensures bd create reads the config from the correct database.
+	targetWorkDir := filepath.Dir(targetDir)
+	if targetWorkDir == targetDir {
+		// If targetDir is already a directory (not .beads subdirectory), use parent
+		targetWorkDir = filepath.Dir(targetDir)
+	}
+	targetBeads := NewWithBeadsDir(targetWorkDir, targetDir)
+	out, err := targetBeads.run(args...)
 	if err != nil {
 		return nil, err
 	}

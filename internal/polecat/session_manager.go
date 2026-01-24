@@ -94,8 +94,11 @@ type SessionInfo struct {
 }
 
 // SessionName generates the tmux session name for a polecat.
+// Uses town-identified session names to avoid collisions across multiple Gas Town installations.
 func (m *SessionManager) SessionName(polecat string) string {
-	return fmt.Sprintf("gt-%s-%s", m.rig.Name, polecat)
+	// Get town root (parent of rig path)
+	townRoot := filepath.Dir(m.rig.Path)
+	return session.PolecatSessionName(m.rig.Name, polecat, townRoot)
 }
 
 // polecatDir returns the parent directory for a polecat.
@@ -173,10 +176,10 @@ func (m *SessionManager) Start(polecat string, opts SessionStartOptions) error {
 
 	runtimeConfig := config.LoadRuntimeConfig(m.rig.Path)
 
-	// Ensure runtime settings exist in polecats/ (not polecats/<name>/) so we don't
-	// write into the source repo. Runtime walks up the tree to find settings.
-	polecatsDir := filepath.Join(m.rig.Path, "polecats")
-	if err := runtime.EnsureSettingsForRole(polecatsDir, "polecat", runtimeConfig); err != nil {
+	// Ensure runtime settings exist in the worktree directory where Claude will run.
+	// Claude Code does NOT walk up parent directories to find settings, so we must
+	// write them directly in the working directory.
+	if err := runtime.EnsureSettingsForRole(workDir, "polecat", runtimeConfig); err != nil {
 		return fmt.Errorf("ensuring runtime settings: %w", err)
 	}
 

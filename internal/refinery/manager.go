@@ -52,8 +52,11 @@ func (m *Manager) SetOutput(w io.Writer) {
 }
 
 // SessionName returns the tmux session name for this refinery.
+// Uses town-identified session names to avoid collisions across multiple Gas Town installations.
 func (m *Manager) SessionName() string {
-	return fmt.Sprintf("gt-%s-refinery", m.rig.Name)
+	// Get town root (parent of rig path)
+	townRoot := filepath.Dir(m.rig.Path)
+	return session.RefinerySessionName(m.rig.Name, townRoot)
 }
 
 // IsRunning checks if the refinery session is active.
@@ -227,15 +230,40 @@ func (m *Manager) Stop() error {
 // ZFC-compliant: beads is the source of truth, no state file.
 func (m *Manager) Queue() ([]QueueItem, error) {
 	// Query beads for open merge-request type issues
-	// BeadsPath() returns the git-synced beads location
-	b := beads.New(m.rig.BeadsPath())
-	issues, err := b.List(beads.ListOptions{
+	// Query both rig beads and town beads to find HQ-prefixed MRs
+	listOpts := beads.ListOptions{
 		Type:     "merge-request",
 		Status:   "open",
 		Priority: -1, // No priority filter
-	})
+	}
+
+	// Query rig beads
+	b := beads.New(m.rig.BeadsPath())
+	issues, err := b.List(listOpts)
 	if err != nil {
-		return nil, fmt.Errorf("querying merge queue from beads: %w", err)
+		return nil, fmt.Errorf("querying merge queue from rig beads: %w", err)
+	}
+
+	// Also query town beads for HQ-prefixed MRs
+	// Town-level MRs (hq-*) are stored in the town's .beads/ directory
+	townRoot := filepath.Dir(m.rig.Path)
+	townBeadsPath := beads.GetTownBeadsPath(townRoot)
+	if townBeadsPath != "" && townBeadsPath != m.rig.BeadsPath() {
+		townBeads := beads.New(townRoot)
+		townIssues, err := townBeads.List(listOpts)
+		if err == nil {
+			// Add town-level MRs, avoiding duplicates
+			seen := make(map[string]bool)
+			for _, issue := range issues {
+				seen[issue.ID] = true
+			}
+			for _, issue := range townIssues {
+				if !seen[issue.ID] {
+					issues = append(issues, issue)
+				}
+			}
+		}
+		// Ignore errors from town beads - rig beads is primary
 	}
 
 	// Score and sort issues by priority score (highest first)

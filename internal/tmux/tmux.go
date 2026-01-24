@@ -176,18 +176,31 @@ func (t *Tmux) KillSessionWithProcesses(name string) error {
 			_ = exec.Command("kill", "-TERM", dpid).Run()
 		}
 
-		// Wait for graceful shutdown
-		time.Sleep(100 * time.Millisecond)
+		// Wait for graceful shutdown (increased timeout for processes to terminate)
+		time.Sleep(500 * time.Millisecond)
 
-		// Send SIGKILL to any remaining descendants
+		// Verify and force-kill any remaining descendants
+		// Re-check descendants in case new processes spawned
+		currentDescendants := getAllDescendants(pid)
+		for _, dpid := range currentDescendants {
+			// Check if process still exists before killing
+			if err := exec.Command("kill", "-0", dpid).Run(); err == nil {
+				_ = exec.Command("kill", "-KILL", dpid).Run()
+			}
+		}
+
+		// Also kill original descendants list (in case pgrep missed some)
 		for _, dpid := range descendants {
 			_ = exec.Command("kill", "-KILL", dpid).Run()
 		}
 
 		// Kill the pane process itself (may have called setsid() and detached)
 		_ = exec.Command("kill", "-TERM", pid).Run()
-		time.Sleep(100 * time.Millisecond)
-		_ = exec.Command("kill", "-KILL", pid).Run()
+		time.Sleep(200 * time.Millisecond)
+		// Verify process still exists before force-killing
+		if err := exec.Command("kill", "-0", pid).Run(); err == nil {
+			_ = exec.Command("kill", "-KILL", pid).Run()
+		}
 	}
 
 	// Kill the tmux session
@@ -1251,6 +1264,9 @@ func (t *Tmux) ConfigureGasTownSession(session string, theme Theme, rig, worker,
 	if err := t.EnableMouseMode(session); err != nil {
 		return fmt.Errorf("enabling mouse mode: %w", err)
 	}
+	if err := t.EnableClipboard(session); err != nil {
+		return fmt.Errorf("enabling clipboard: %w", err)
+	}
 	return nil
 }
 
@@ -1259,6 +1275,13 @@ func (t *Tmux) ConfigureGasTownSession(session string, theme Theme, rig, worker,
 // and dragging to resize panes. Hold Shift for native terminal text selection.
 func (t *Tmux) EnableMouseMode(session string) error {
 	_, err := t.run("set-option", "-t", session, "mouse", "on")
+	return err
+}
+
+// EnableClipboard enables clipboard integration for a tmux session.
+// This allows copying selected text to the system clipboard.
+func (t *Tmux) EnableClipboard(session string) error {
+	_, err := t.run("set-option", "-t", session, "set-clipboard", "on")
 	return err
 }
 

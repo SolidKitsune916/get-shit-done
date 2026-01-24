@@ -1058,6 +1058,43 @@ If exists, this provides:
 - Reference existing patterns when describing implementation
 </step>
 
+<step name="load_learnings_context">
+Check for accumulated learnings from previous iterations (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+If exists, extract and apply these sections:
+
+**1. Prompt Tuning Signs → Explicit Constraints**
+- These become mandatory requirements in plan tasks
+- Example: "Always run typecheck before commit" → add typecheck step to every plan
+
+**2. What Works → Preferred Patterns**
+- Reference these when choosing implementation approaches
+- Example: "Small focused changes verify faster" → break tasks smaller
+
+**3. What Doesn't Work → Patterns to Avoid**
+- Explicitly avoid these in task design
+- Example: "Skipping tests causes rework" → include test step in each task
+
+**4. Technical Discoveries → Codebase Knowledge**
+- "Codebase Patterns" inform file placement and naming
+- "Dependencies & Gotchas" prevent known pitfalls
+- Example: "Auth tokens in src/lib/auth" → use that path, don't create new
+
+**5. Phase Learnings → Prior Wisdom**
+- Check for entries about similar or prerequisite phases
+- Apply lessons from previous verification failures
+
+**How to apply:**
+- Add learnings constraints to `must_haves` section of plans
+- Reference discovered patterns in task descriptions
+- Avoid anti-patterns explicitly in task steps
+- Use codebase knowledge to inform discovery (skip rediscovering known patterns)
+</step>
+
 <step name="identify_phase">
 Check roadmap and existing phases:
 

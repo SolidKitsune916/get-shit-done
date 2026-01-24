@@ -40,6 +40,7 @@ func (d *Daemon) ProcessLifecycleRequests() {
 	// Get mail for deacon identity (using gt mail, not bd mail)
 	cmd := exec.Command("gt", "mail", "inbox", "--identity", "deacon/", "--json")
 	cmd.Dir = d.config.TownRoot
+	cmd.Env = os.Environ()
 
 	output, err := cmd.Output()
 	if err != nil {
@@ -321,15 +322,17 @@ func (d *Daemon) identityToSession(identity string) string {
 	// Fallback: use default patterns based on role type
 	switch parsed.RoleType {
 	case "mayor":
-		return session.MayorSessionName()
+		return session.MayorSessionName(d.config.TownRoot)
 	case "deacon":
-		return session.DeaconSessionName()
-	case "witness", "refinery":
-		return fmt.Sprintf("gt-%s-%s", parsed.RigName, parsed.RoleType)
+		return session.DeaconSessionName(d.config.TownRoot)
+	case "witness":
+		return session.WitnessSessionName(parsed.RigName, d.config.TownRoot)
+	case "refinery":
+		return session.RefinerySessionName(parsed.RigName, d.config.TownRoot)
 	case "crew":
-		return fmt.Sprintf("gt-%s-crew-%s", parsed.RigName, parsed.AgentName)
+		return session.CrewSessionName(parsed.RigName, parsed.AgentName, d.config.TownRoot)
 	case "polecat":
-		return fmt.Sprintf("gt-%s-%s", parsed.RigName, parsed.AgentName)
+		return session.PolecatSessionName(parsed.RigName, parsed.AgentName, d.config.TownRoot)
 	default:
 		return ""
 	}
@@ -575,6 +578,7 @@ func (d *Daemon) syncWorkspace(workDir string) {
 	// Fetch latest from origin
 	fetchCmd := exec.Command("git", "fetch", "origin")
 	fetchCmd.Dir = workDir
+	fetchCmd.Env = os.Environ()
 	fetchCmd.Stderr = &stderr
 	if err := fetchCmd.Run(); err != nil {
 		errMsg := strings.TrimSpace(stderr.String())
@@ -591,6 +595,7 @@ func (d *Daemon) syncWorkspace(workDir string) {
 	// Pull with rebase to incorporate changes
 	pullCmd := exec.Command("git", "pull", "--rebase", "origin", defaultBranch)
 	pullCmd.Dir = workDir
+	pullCmd.Env = os.Environ()
 	pullCmd.Stderr = &stderr
 	if err := pullCmd.Run(); err != nil {
 		errMsg := strings.TrimSpace(stderr.String())
@@ -607,6 +612,7 @@ func (d *Daemon) syncWorkspace(workDir string) {
 	// Sync beads
 	bdCmd := exec.Command("bd", "sync")
 	bdCmd.Dir = workDir
+	bdCmd.Env = os.Environ()
 	bdCmd.Stderr = &stderr
 	if err := bdCmd.Run(); err != nil {
 		errMsg := strings.TrimSpace(stderr.String())
@@ -625,6 +631,7 @@ func (d *Daemon) closeMessage(id string) error {
 	// Use gt mail delete to actually remove the message
 	cmd := exec.Command("gt", "mail", "delete", id)
 	cmd.Dir = d.config.TownRoot
+	cmd.Env = os.Environ()
 
 	output, err := cmd.CombinedOutput()
 	if err != nil {
@@ -662,6 +669,7 @@ func (d *Daemon) getAgentBeadState(agentBeadID string) (string, error) {
 func (d *Daemon) getAgentBeadInfo(agentBeadID string) (*AgentBeadInfo, error) {
 	cmd := exec.Command("bd", "show", agentBeadID, "--json")
 	cmd.Dir = d.config.TownRoot
+	cmd.Env = os.Environ()
 
 	output, err := cmd.Output()
 	if err != nil {
@@ -799,6 +807,7 @@ func (d *Daemon) checkRigGUPPViolations(rigName string) {
 	// Pattern: <prefix>-<rig>-polecat-<name> (e.g., gt-gastown-polecat-Toast)
 	cmd := exec.Command("bd", "list", "--type=agent", "--json")
 	cmd.Dir = d.config.TownRoot
+	cmd.Env = os.Environ()
 
 	output, err := cmd.Output()
 	if err != nil {
@@ -874,6 +883,7 @@ Action needed: Check if agent is alive and responsive. Consider restarting if st
 
 	cmd := exec.Command("gt", "mail", "send", witnessAddr, "-s", subject, "-m", body)
 	cmd.Dir = d.config.TownRoot
+	cmd.Env = os.Environ()
 
 	if err := cmd.Run(); err != nil {
 		d.logger.Printf("Warning: failed to notify witness of GUPP violation: %v", err)
@@ -897,6 +907,7 @@ func (d *Daemon) checkOrphanedWork() {
 func (d *Daemon) checkRigOrphanedWork(rigName string) {
 	cmd := exec.Command("bd", "list", "--type=agent", "--json")
 	cmd.Dir = d.config.TownRoot
+	cmd.Env = os.Environ()
 
 	output, err := cmd.Output()
 	if err != nil {
@@ -970,6 +981,7 @@ Action needed: Either restart the agent or reassign the work.`,
 
 	cmd := exec.Command("gt", "mail", "send", witnessAddr, "-s", subject, "-m", body)
 	cmd.Dir = d.config.TownRoot
+	cmd.Env = os.Environ()
 
 	if err := cmd.Run(); err != nil {
 		d.logger.Printf("Warning: failed to notify witness of orphaned work: %v", err)

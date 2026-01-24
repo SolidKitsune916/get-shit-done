@@ -11,10 +11,14 @@ Inspired by the Ralph Wiggum Loop pattern: each iteration gets fresh context, pr
 
 Each iteration:
 1. Reads STATE.md to know current position
-2. Determines what action is needed
-3. Executes that action (plan/execute/transition)
-4. Updates iteration tracking
-5. Loops back until done or blocked
+2. **Reads LEARNINGS.md for accumulated wisdom** (Ralph-style)
+3. Determines what action is needed
+4. Executes that action (plan/execute/transition)
+5. **Updates LEARNINGS.md with any discoveries**
+6. Updates iteration tracking
+7. Loops back until done or blocked
+
+**Key insight:** Learnings compound in files while context resets completely. Each iteration benefits from all previous iterations without context bloat.
 
 Progress accumulates in files. Failures get thrown away. Fresh context per major action.
 </core_principle>
@@ -120,6 +124,126 @@ fi
 - `Stuck count` — Consecutive iterations at same position
 - `Started` — When autopilot began
 - `Max iterations` — Configured limit
+</step>
+
+<step name="load_learnings">
+**Ralph Wiggum Style:** Read learnings file at START of each iteration.
+
+This is the key to context compacting — learnings compound in files while context resets.
+
+```bash
+# Check if learnings file exists
+if [ -f .planning/LEARNINGS.md ]; then
+  LEARNINGS_CONTENT=$(cat .planning/LEARNINGS.md)
+  LEARNINGS_EXISTS=true
+
+  # Extract key sections for subagent injection
+  # "Prompt Tuning Signs" are explicit instructions
+  PROMPT_TUNING=$(sed -n '/### Prompt Tuning Signs/,/^##/p' .planning/LEARNINGS.md | head -20)
+
+  # "What Works" and "What Doesn't Work" are patterns
+  WHAT_WORKS=$(sed -n '/### What Works/,/^###/p' .planning/LEARNINGS.md | head -15)
+  WHAT_DOESNT_WORK=$(sed -n '/### What Doesn/,/^###/p' .planning/LEARNINGS.md | head -15)
+
+  # "Technical Discoveries" for codebase knowledge
+  TECH_DISCOVERIES=$(sed -n '/## Technical Discoveries/,/^##[^#]/p' .planning/LEARNINGS.md | head -20)
+else
+  LEARNINGS_EXISTS=false
+  LEARNINGS_CONTENT=""
+  PROMPT_TUNING=""
+  WHAT_WORKS=""
+  WHAT_DOESNT_WORK=""
+  TECH_DISCOVERIES=""
+fi
+```
+
+**Create learnings file if missing (first iteration):**
+
+```bash
+if [ "$LEARNINGS_EXISTS" = "false" ]; then
+  # Initialize from template
+  cat > .planning/LEARNINGS.md << 'EOF'
+# Learnings Log
+
+**Project:** [Project name from PROJECT.md]
+**Started:** $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+**Last Updated:** $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+**Total Iterations:** 0
+
+---
+
+## Iteration Patterns
+
+### What Works
+
+[To be discovered through execution...]
+
+### What Doesn't Work
+
+[To be discovered through execution...]
+
+### Prompt Tuning Signs
+
+[To be discovered through execution...]
+
+---
+
+## Technical Discoveries
+
+### Codebase Patterns
+
+[To be discovered through execution...]
+
+### Dependencies & Gotchas
+
+[To be discovered through execution...]
+
+---
+
+## Phase Learnings
+
+[Will be populated as phases complete...]
+
+---
+
+## Iteration Log
+
+| Iter | Phase | Action | Outcome | Learning |
+|------|-------|--------|---------|----------|
+| - | - | - | - | Starting... |
+
+---
+
+*This file is automatically updated by GSD autopilot. Manual edits are preserved.*
+EOF
+
+  LEARNINGS_EXISTS=true
+fi
+```
+
+**Store learnings for subagent injection:**
+
+When spawning subagents (executor, planner, verifier), include learnings:
+
+```markdown
+## Learnings from Previous Iterations
+
+**IMPORTANT:** Apply these learnings to avoid repeating mistakes.
+
+### Explicit Instructions (Follow These)
+{PROMPT_TUNING}
+
+### Patterns That Work
+{WHAT_WORKS}
+
+### Patterns to Avoid
+{WHAT_DOESNT_WORK}
+
+### Codebase Knowledge
+{TECH_DISCOVERIES}
+```
+
+This context goes into the subagent prompt, giving each fresh agent the accumulated wisdom from all previous iterations.
 </step>
 
 <step name="check_escape_conditions">
@@ -302,6 +426,7 @@ echo "════════════════════════�
 Invoke plan-phase workflow with forced YOLO:
 - Read `.planning/config.json`
 - Temporarily override mode to "yolo" if not already
+- **Include LEARNINGS context in subagent prompt** (from load_learnings step)
 - Execute planning subagents
 - Plans are created in phase directory
 
@@ -317,8 +442,10 @@ echo "════════════════════════�
 
 Invoke execute-phase workflow:
 - Forces YOLO mode internally
-- Subagents get fresh 200k context
+- **Include LEARNINGS context in executor prompt** (from load_learnings step)
+- Subagents get fresh 200k context + learnings
 - Each plan executed, SUMMARY.md created
+- **Executor updates LEARNINGS.md with discoveries**
 - Verification runs after completion
 
 After completion, loop back to determine_action.

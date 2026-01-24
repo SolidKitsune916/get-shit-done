@@ -275,6 +275,49 @@ gt mol attach-from-mail <mail-id>
 
 Your hooked work persists across sessions. Handoff mail (🤝 HANDOFF subject) provides context notes.
 
+---
+
+## Learnings Integration (Ralph-Style)
+
+When working with GSD projects, learnings compound across iterations.
+
+### At Startup
+
+Before dispatching work, check for project learnings:
+
+```bash
+# Check for GSD project with learnings
+if [ -f .planning/LEARNINGS.md ]; then
+  cat .planning/LEARNINGS.md
+  echo "Loaded learnings from previous iterations"
+fi
+```
+
+### When Slinging Work to Polecats
+
+Include relevant learnings in the hook context. When using `gt sling`, append to the polecat's context:
+
+```markdown
+## Project Learnings (Apply These)
+
+[Relevant sections from .planning/LEARNINGS.md]
+
+IMPORTANT: Follow these patterns discovered in previous iterations.
+```
+
+This ensures polecats benefit from accumulated wisdom without needing to read the full file.
+
+### Compiling Learnings
+
+At the end of a convoy or phase:
+
+1. Review any learnings Polecats contributed to `.planning/LEARNINGS.md`
+2. Look for patterns across multiple polecat completions
+3. Update the "What Works" / "What Doesn't Work" sections
+4. Add any new "Prompt Tuning Signs" that emerged
+
+---
+
 ## Hookable Mail
 
 Mail beads can be hooked for ad-hoc instruction handoff:
@@ -299,6 +342,9 @@ cross-session continuity when work doesn't fit neatly into a bead.
 [ ] git commit -m "..."     (commit code)
 [ ] bd sync                 (commit any new beads changes)
 [ ] git push                (push to remote)
+[ ] LEARNINGS (if GSD project):
+    - Review polecat contributions to .planning/LEARNINGS.md
+    - Compile convoy-level patterns if applicable
 [ ] HANDOFF (if incomplete work):
     gt mail send mayor/ -s "🤝 HANDOFF: <brief>" -m "<context>"
 ```

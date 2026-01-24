@@ -386,6 +386,37 @@ If research/SUMMARY.md provided:
 
 Research informs phase identification but requirements drive coverage.
 
+## Step 3.5: Load Prior Learnings
+
+Check for accumulated learnings from previous milestones:
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for roadmap creation:
+
+1. **Phase Learnings → Prior milestone patterns**
+   - How phases were structured before
+   - What phase ordering worked well
+   - Example: "Auth phase before content phase prevents rework"
+
+2. **What Doesn't Work → Phase structure anti-patterns**
+   - Phase groupings that caused problems
+   - Example: "Splitting UI and API into separate phases causes integration bugs"
+
+3. **Technical Discoveries → Technology constraints**
+   - Dependencies that affect phase ordering
+   - Example: "Convex requires auth setup before database schema"
+
+**How to apply during roadmap creation:**
+- Reference prior phase patterns when grouping requirements
+- Avoid anti-patterns from "What Doesn't Work"
+- Consider technology constraints when ordering phases
+- Let prior learnings inform but not override requirements-driven structure
+
+**If file missing:** Proceed without learnings context (new project).
+
 ## Step 4: Identify Phases
 
 Apply phase identification methodology:
@@ -580,6 +611,7 @@ Roadmap is complete when:
 - [ ] PROJECT.md core value understood
 - [ ] All v1 requirements extracted with IDs
 - [ ] Research context loaded (if exists)
+- [ ] Prior learnings loaded (if exists)
 - [ ] Phases derived from requirements (not imposed)
 - [ ] Depth calibration applied
 - [ ] Dependencies between phases identified

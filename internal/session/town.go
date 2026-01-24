@@ -19,11 +19,16 @@ type TownSession struct {
 // TownSessions returns the list of town-level sessions in shutdown order.
 // Order matters: Boot (Deacon's watchdog) must be stopped before Deacon,
 // otherwise Boot will try to restart Deacon.
-func TownSessions() []TownSession {
+// If townRoot is provided, uses town-identified session names to avoid collisions.
+func TownSessions(townRoot ...string) []TownSession {
+	var root string
+	if len(townRoot) > 0 {
+		root = townRoot[0]
+	}
 	return []TownSession{
-		{"Mayor", MayorSessionName()},
+		{"Mayor", MayorSessionName(root)},
 		{"Boot", boot.SessionName},
-		{"Deacon", DeaconSessionName()},
+		{"Deacon", DeaconSessionName(root)},
 	}
 }
 

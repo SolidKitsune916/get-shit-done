@@ -263,6 +263,38 @@ ls "$PHASE_DIR"/*-BRIEF.md 2>/dev/null
 - Requirements (decompose goal into what must be true)
 - Phase context (from BRIEF.md if exists)
 
+## Step 1.5: Load Prior Learnings
+
+Check for accumulated learnings from previous iterations (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for plan checking:
+
+1. **What Doesn't Work → Known plan pitfalls**
+   - Prior executions may have identified plan issues
+   - Example: "Plans without explicit verify steps fail verification"
+
+2. **Prompt Tuning Signs → Plan requirements**
+   - Explicit constraints that plans must follow
+   - Example: "Plans must include typecheck step before commit"
+
+3. **Technical Discoveries → Known patterns**
+   - What's already established in codebase
+   - Example: "Auth middleware already exists at src/middleware.ts"
+
+4. **Phase Learnings → Prior plan issues**
+   - Check for entries about planning failures
+   - Example: "Phase X plan missed API wiring — verify links"
+
+**How to apply during plan checking:**
+- Flag plans that violate "Prompt Tuning Signs"
+- Validate plans use patterns from "What Works"
+- Check plans avoid anti-patterns from "What Doesn't Work"
+- Reference "Technical Discoveries" when verifying key links
+
 ## Step 2: Load All Plans
 
 Read each PLAN.md file in the phase directory.

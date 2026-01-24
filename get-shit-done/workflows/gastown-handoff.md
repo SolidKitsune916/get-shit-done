@@ -423,4 +423,149 @@ Handoff is successful when:
 
 **Note:** All steps gracefully skip if Gas Town is not available. Integration is optional.
 
+**Post-Convoy:** When convoy completes, Mayor follows the Convoy Completion Protocol (see `<convoy_completion>` section) to compile learnings and archive convoy state.
+
 </success_criteria>
+
+<convoy_completion>
+
+## Convoy Completion Protocol
+
+This section defines the executable steps Mayor runs after convoy completes. Mayor should run these steps when:
+- All Polecats have finished their assigned work (`gt convoy status` shows complete)
+- Convoy is marked as done (`gt convoy done`)
+
+### Trigger Detection
+
+Mayor should check for convoy completion:
+
+```bash
+# Check convoy status
+CONVOY_STATUS=$(gt convoy status 2>/dev/null | grep -E "Status:|Complete:" | head -1)
+
+# Check if all beads are done
+BEADS_REMAINING=$(bd list 2>/dev/null | grep -c "pending\|in_progress" || echo "0")
+
+if [ "$BEADS_REMAINING" -eq 0 ]; then
+  echo "CONVOY_COMPLETE"
+fi
+```
+
+### Step 1: Collect Polecat Learnings
+
+Check for learnings written by individual Polecats:
+
+```bash
+# Check main learnings file for polecat entries
+cat .planning/LEARNINGS.md 2>/dev/null | grep -A10 "Polecat"
+
+# Check for per-polecat learnings files
+for f in .planning/LEARNINGS-polecat-*.md; do
+  [ -f "$f" ] && cat "$f"
+done
+```
+
+### Step 2: Create LEARNINGS-convoy.md
+
+If multiple Polecats worked in parallel, compile cross-agent discoveries:
+
+```bash
+CONVOY_LEARNINGS=".planning/LEARNINGS-convoy.md"
+
+if [ ! -f "$CONVOY_LEARNINGS" ]; then
+  # Create from template
+  GSD_TEMPLATES="${HOME}/.claude/get-shit-done/templates"
+  if [ -f "${GSD_TEMPLATES}/learnings-convoy.md" ]; then
+    cp "${GSD_TEMPLATES}/learnings-convoy.md" "$CONVOY_LEARNINGS"
+  else
+    # Create minimal structure
+    cat > "$CONVOY_LEARNINGS" << 'EOF'
+# Convoy Learnings
+
+## Cross-Agent Discoveries
+
+### Coordination Patterns
+<!-- What worked for multi-agent execution -->
+
+### Shared Blockers
+<!-- Issues that affected multiple agents -->
+
+### Integration Lessons
+<!-- How agent outputs connected -->
+
+## Per-Polecat Notes
+
+| Polecat | Outcome | Key Learning | Duration |
+|---------|---------|--------------|----------|
+
+## Patterns to Promote
+<!-- Move these to main LEARNINGS.md -->
+EOF
+  fi
+fi
+
+echo "Created: $CONVOY_LEARNINGS"
+```
+
+Template location: `get-shit-done/templates/learnings-convoy.md`
+
+### Step 3: Promote Patterns to Main LEARNINGS.md
+
+After reviewing convoy learnings:
+
+1. Identify patterns that apply to future phases (not just this convoy)
+2. Format for main LEARNINGS.md:
+
+```markdown
+### Convoy: Phase N-M (MULTI-AGENT)
+- **Cross-Agent Discovery:** {patterns that emerged from parallel work}
+- **Integration Lesson:** {how agent outputs connected}
+- **Coordination Pattern:** {what worked for multi-agent execution}
+```
+
+3. Append to main LEARNINGS.md:
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  echo "" >> .planning/LEARNINGS.md
+  echo "### Convoy: Phase ${PHASE_RANGE} (MULTI-AGENT)" >> .planning/LEARNINGS.md
+  # Add patterns...
+fi
+```
+
+### Step 4: Archive Convoy Learnings
+
+```bash
+PHASE_RANGE="${FIRST_PHASE}-${LAST_PHASE}"
+mkdir -p .planning/archive
+
+if [ -f .planning/LEARNINGS-convoy.md ]; then
+  mv .planning/LEARNINGS-convoy.md ".planning/archive/LEARNINGS-convoy-${PHASE_RANGE}.md"
+  echo "Archived: .planning/archive/LEARNINGS-convoy-${PHASE_RANGE}.md"
+fi
+
+# Archive per-polecat learnings
+for f in .planning/LEARNINGS-polecat-*.md; do
+  [ -f "$f" ] && mv "$f" .planning/archive/
+done
+```
+
+### Step 5: Update STATE.md
+
+Record convoy completion:
+
+```bash
+# Add convoy completion to STATE.md session log
+echo "- $(date -u +"%Y-%m-%dT%H:%M:%SZ"): Convoy complete (Phases ${PHASE_RANGE})" >> .planning/STATE.md
+```
+
+### Success Criteria for Convoy Completion
+
+- [ ] All Polecats finished (no pending beads)
+- [ ] Per-polecat learnings collected
+- [ ] LEARNINGS-convoy.md created with cross-agent patterns
+- [ ] Valuable patterns promoted to main LEARNINGS.md
+- [ ] Convoy learnings archived with phase reference
+- [ ] STATE.md updated with convoy completion
+
+</convoy_completion>

@@ -49,6 +49,38 @@ A "complete" codebase with broken wiring is a broken product.
 
 <verification_process>
 
+## Step 0: Load Prior Learnings
+
+Check for accumulated learnings from previous iterations (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for integration checking:
+
+1. **Technical Discoveries → Known wiring patterns**
+   - How components are connected in this codebase
+   - Example: "API routes use middleware at src/middleware.ts"
+
+2. **What Doesn't Work → Known integration issues**
+   - Prior wiring failures
+   - Example: "Component X must be wrapped in AuthProvider"
+
+3. **Dependencies & Gotchas → Edge cases**
+   - Known integration quirks
+   - Example: "Session must be initialized before token refresh"
+
+4. **Phase Learnings → Prior integration findings**
+   - Check for entries about cross-phase issues
+   - Example: "Phase 3 dashboard failed to import Phase 1 auth"
+
+**How to apply during integration checking:**
+- Reference codebase wiring patterns when building export map
+- Check for known integration gotchas in each connection
+- Validate against prior integration failures
+- Flag patterns that match "What Doesn't Work"
+
 ## Step 1: Build Export/Import Map
 
 For each phase, extract what it provides and what it should consume.
@@ -307,6 +339,46 @@ verify_form_flow() {
 
 Structure findings for milestone auditor.
 
+## Step 7: Update Learnings
+
+Document integration discoveries in LEARNINGS.md:
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append integration learnings
+fi
+```
+
+**What to document:**
+
+1. **Wiring Patterns → Add to "Technical Discoveries"**
+   - How components are connected in this codebase
+   - Example: "API routes use shared auth middleware at src/middleware.ts"
+
+2. **Orphaned Code → Add to "What Doesn't Work"**
+   - Patterns that led to disconnected components
+   - Example: "Exports without imports indicate incomplete integration"
+
+3. **Cross-Phase Issues → Add to "What Doesn't Work"**
+   - Integration failures between phases
+   - Example: "Phase 3 dashboard missing Phase 1 auth context wrapper"
+
+4. **Phase Learning Entry → Add to "Phase Learnings"**
+
+```markdown
+### Milestone Integration Check
+- **Connected:** {N} exports properly wired
+- **Orphaned:** {N} exports without consumers
+- **Broken Flows:** {list of E2E flows with breaks}
+- **Wiring Patterns:** {discovered integration patterns}
+```
+
+5. **Prompt Tuning Signs → If integration revealed systemic issues**
+   - Example: "Always verify API consumers exist, not just routes"
+
+**Include in report:**
+If `COMMIT_PLANNING_DOCS=true`, include `.planning/LEARNINGS.md` in the integration report.
+
 **Wiring status:**
 
 ```yaml
@@ -419,5 +491,6 @@ Return structured report to milestone auditor:
 - [ ] Orphaned code identified
 - [ ] Missing connections identified
 - [ ] Broken flows identified with specific break points
+- [ ] LEARNINGS.md updated with integration discoveries
 - [ ] Structured report returned to auditor
-      </success_criteria>
+</success_criteria>

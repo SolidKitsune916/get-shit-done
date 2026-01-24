@@ -297,7 +297,7 @@ const DeaconRole = "deacon"
 
 // getDeaconSessionName returns the Deacon session name for the daemon's town.
 func (d *Daemon) getDeaconSessionName() string {
-	return session.DeaconSessionName()
+	return session.DeaconSessionName(d.config.TownRoot)
 }
 
 // ensureBootRunning spawns Boot to triage the Deacon.
@@ -1101,6 +1101,7 @@ Manual intervention may be required.`,
 
 	cmd := exec.Command("gt", "mail", "send", witnessAddr, "-s", subject, "-m", body) //nolint:gosec // G204: args are constructed internally
 	cmd.Dir = d.config.TownRoot
+	cmd.Env = os.Environ()
 	if err := cmd.Run(); err != nil {
 		d.logger.Printf("Warning: failed to notify witness of crashed polecat: %v", err)
 	}

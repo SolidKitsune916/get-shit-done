@@ -13,6 +13,7 @@ import (
 	"github.com/steveyegge/gastown/internal/crew"
 	"github.com/steveyegge/gastown/internal/git"
 	"github.com/steveyegge/gastown/internal/rig"
+	"github.com/steveyegge/gastown/internal/session"
 	"github.com/steveyegge/gastown/internal/style"
 	"github.com/steveyegge/gastown/internal/workspace"
 )
@@ -67,8 +68,11 @@ func getCrewManager(rigName string) (*crew.Manager, *rig.Rig, error) {
 }
 
 // crewSessionName generates the tmux session name for a crew worker.
+// Uses town-identified session names to avoid collisions across multiple Gas Town installations.
 func crewSessionName(rigName, crewName string) string {
-	return fmt.Sprintf("gt-%s-crew-%s", rigName, crewName)
+	// Try to find town root from current working directory
+	townRoot, _ := workspace.FindFromCwd()
+	return session.CrewSessionName(rigName, crewName, townRoot)
 }
 
 // parseRigSlashName parses "rig/name" format into separate rig and name parts.

@@ -50,6 +50,38 @@ ls "$PHASE_DIR"/*-PLAN.md 2>/dev/null
 **Extract requirements:** If REQUIREMENTS.md exists, find requirements mapped to this phase. These become additional verification targets.
 </step>
 
+<step name="load_learnings">
+Load accumulated learnings to inform verification (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for verification context:
+
+1. **Codebase Patterns → Convention validation**
+   - Use these to validate artifacts follow established patterns
+   - Example: "API routes at src/app/api" — verify new routes are there
+
+2. **What Doesn't Work → Anti-pattern detection**
+   - Look for these patterns during artifact inspection
+   - Example: "Stub implementations cause issues" — flag stubs as gaps
+
+3. **Phase Learnings → Prior verification wisdom**
+   - Check for entries about similar phases or subsystems
+   - Apply known gotchas when verifying wiring
+
+4. **Dependencies & Gotchas → Known edge cases**
+   - Watch for documented integration issues
+   - Example: "Session must be initialized before token refresh"
+
+**How to apply during verification:**
+- Reference codebase conventions when validating artifacts
+- Check for known anti-patterns during artifact inspection
+- Use prior learnings to inform "what to look for"
+- Avoid false positives for documented gotchas
+</step>
+
 <step name="establish_must_haves">
 **Determine what must be verified.**
 
@@ -567,8 +599,92 @@ Fill template sections:
 See ~/.claude/get-shit-done/templates/verification-report.md for complete template.
 </step>
 
+<step name="update_learnings">
+Document verification discoveries in LEARNINGS.md:
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append verification learnings
+fi
+```
+
+**What to document:**
+
+1. **Anti-patterns Discovered → Add to "What Doesn't Work"**
+   - Patterns found in code that caused verification failures
+   - Example: "Stub implementations that return hardcoded data"
+
+2. **Wiring Patterns → Add to "Technical Discoveries"**
+   - How components are connected in this codebase
+   - Example: "API routes use middleware at src/middleware.ts"
+
+3. **Phase-Specific Learning → Add to "Phase Learnings"**
+   - Append entry for this phase with verification insights:
+
+```markdown
+### Phase N: {name} (VERIFICATION)
+- **Gaps Found:** {list of truths that failed}
+- **Root Causes:** {common issues across gaps}
+- **Wiring Issues:** {disconnected components found}
+- **Recommendation:** {what future plans should include}
+```
+
+4. **Prompt Tuning Signs → If verification revealed systemic issues**
+   - Example: "Always verify API connections, not just file existence"
+
+**Commit with VERIFICATION.md:**
+Include `.planning/LEARNINGS.md` in any verification-related commit if updated.
+</step>
+
 <step name="return_to_orchestrator">
 **Return results to execute-phase orchestrator.**
+
+<orchestrator_contract>
+**STATUS CODES FOR ORCHESTRATORS**
+
+This workflow returns one of three status values. Orchestrators (execute-phase, autopilot, etc.) must handle each:
+
+| Status | Meaning | Orchestrator Action |
+|--------|---------|---------------------|
+| `passed` | All must-haves verified. Phase goal achieved. | Mark phase complete, update ROADMAP, proceed to next phase |
+| `gaps_found` | Critical gaps blocking goal achievement. Fix plans recommended. | Create fix plans → execute → re-verify (loop until passed) |
+| `human_needed` | Automated checks passed, but items need human verification. | Present human verification items to user, collect responses, re-evaluate |
+
+**Routing logic for execute-phase:**
+
+```
+if verification_status == "passed":
+    → update_roadmap (mark phase complete)
+    → offer_next (suggest next phase)
+
+elif verification_status == "gaps_found":
+    → spawn gsd-planner --gaps (create fix plans)
+    → spawn gsd-plan-checker (verify fix plans)
+    → execute fix plans
+    → re-run verify-phase (loop until passed)
+
+elif verification_status == "human_needed":
+    → present human_verification_items to user
+    → if user confirms all pass:
+        → treat as "passed"
+    → if user reports issues:
+        → treat as "gaps_found" with user-reported gaps
+```
+
+**Return payload:**
+
+```yaml
+verification_result:
+  status: passed | gaps_found | human_needed
+  score: "{verified}/{total}"
+  report_path: ".planning/phases/{dir}/{phase}-VERIFICATION.md"
+  gaps: []  # Empty if passed, list if gaps_found
+  human_items: []  # Empty unless human_needed
+  fix_plans: []  # Recommended plans if gaps_found
+```
+
+Orchestrators should parse this structure and route accordingly.
+</orchestrator_contract>
 
 **Return format:**
 
@@ -621,8 +737,9 @@ The orchestrator will:
 - [ ] Requirements coverage assessed (if applicable)
 - [ ] Anti-patterns scanned and categorized
 - [ ] Human verification items identified
-- [ ] Overall status determined
+- [ ] Overall status determined (passed | gaps_found | human_needed)
 - [ ] Fix plans generated (if gaps_found)
 - [ ] VERIFICATION.md created with complete report
-- [ ] Results returned to orchestrator
+- [ ] Structured result returned with status code per orchestrator contract
+- [ ] LEARNINGS.md updated with verification discoveries
 </success_criteria>

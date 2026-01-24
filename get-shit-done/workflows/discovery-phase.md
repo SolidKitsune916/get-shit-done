@@ -42,6 +42,41 @@ Check the depth parameter passed from plan-phase.md:
 Route to appropriate level workflow below.
 </step>
 
+<step name="load_learnings">
+**Load prior learnings for discovery context.**
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for discovery:
+
+1. **Technical Discoveries → Known technology patterns**
+   - Prior findings about libraries/frameworks
+   - Example: "React Query v5 changed default staleTime behavior"
+
+2. **What Doesn't Work → Technologies to avoid**
+   - Prior failures with specific approaches
+   - Example: "Polling-based real-time causes battery drain on mobile"
+
+3. **What Works → Proven patterns**
+   - Technologies that worked well before
+   - Example: "Convex real-time subscriptions handle reconnection automatically"
+
+4. **Phase Learnings → Prior discovery findings**
+   - Relevant discoveries from similar phases
+   - Example: "Auth phase research found JWT preferable to sessions"
+
+**How to apply during discovery:**
+- Check if topic was researched before (avoid redundant discovery)
+- Reference prior findings in Context7 queries
+- Flag contradictions between new findings and prior learnings
+- Update learnings if new information contradicts prior findings
+- Don't let prior learnings override current evidence (they're context)
+
+**If file missing:** Proceed without learnings context.
+</step>
+
 <step name="level_1_quick_verify">
 **Level 1: Quick Verification (2-5 minutes)**
 
@@ -266,11 +301,13 @@ NOTE: DISCOVERY.md is NOT committed separately. It will be committed with phase 
 
 <success_criteria>
 **Level 1 (Quick Verify):**
+- Prior learnings loaded (if exists)
 - Context7 consulted for library/topic
 - Current state verified or concerns escalated
 - Verbal confirmation to proceed (no files)
 
 **Level 2 (Standard):**
+- Prior learnings loaded (if exists)
 - Context7 consulted for all options
 - WebSearch findings cross-verified
 - DISCOVERY.md created with recommendation
@@ -278,6 +315,7 @@ NOTE: DISCOVERY.md is NOT committed separately. It will be committed with phase 
 - Ready to inform PLAN.md creation
 
 **Level 3 (Deep Dive):**
+- Prior learnings loaded (if exists)
 - Discovery scope defined
 - Context7 exhaustively consulted
 - All WebSearch findings verified against authoritative sources

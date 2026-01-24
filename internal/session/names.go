@@ -2,10 +2,12 @@
 package session
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 )
 
 // Prefix is the common prefix for rig-level Gas Town tmux sessions.
@@ -14,35 +16,107 @@ const Prefix = "gt-"
 // HQPrefix is the prefix for town-level services (Mayor, Deacon).
 const HQPrefix = "hq-"
 
+// townIdentifierCache caches town identifier lookups to avoid repeated hashing.
+var townIdentifierCache = make(map[string]string)
+var townIdentifierMu sync.Mutex
+
+// getTownIdentifier returns a short hash identifier for a town root path.
+// This ensures session names are unique across multiple Gas Town installations.
+func getTownIdentifier(townRoot string) string {
+	if townRoot == "" {
+		return ""
+	}
+	
+	// Normalize path (resolve symlinks, make absolute)
+	absPath, err := filepath.Abs(townRoot)
+	if err != nil {
+		absPath = townRoot
+	}
+	
+	// Check cache
+	townIdentifierMu.Lock()
+	defer townIdentifierMu.Unlock()
+	if cached, ok := townIdentifierCache[absPath]; ok {
+		return cached
+	}
+	
+	// Generate hash (first 8 chars of SHA256)
+	hash := sha256.Sum256([]byte(absPath))
+	identifier := fmt.Sprintf("%x", hash[:4]) // 8 hex chars
+	
+	townIdentifierCache[absPath] = identifier
+	return identifier
+}
+
 // MayorSessionName returns the session name for the Mayor agent.
-// One mayor per machine - multi-town requires containers/VMs for isolation.
-func MayorSessionName() string {
+// If townRoot is provided, includes town identifier to avoid collisions.
+func MayorSessionName(townRoot ...string) string {
+	if len(townRoot) > 0 && townRoot[0] != "" {
+		identifier := getTownIdentifier(townRoot[0])
+		if identifier != "" {
+			return fmt.Sprintf("%s%s-mayor", HQPrefix, identifier)
+		}
+	}
 	return HQPrefix + "mayor"
 }
 
 // DeaconSessionName returns the session name for the Deacon agent.
-// One deacon per machine - multi-town requires containers/VMs for isolation.
-func DeaconSessionName() string {
+// If townRoot is provided, includes town identifier to avoid collisions.
+func DeaconSessionName(townRoot ...string) string {
+	if len(townRoot) > 0 && townRoot[0] != "" {
+		identifier := getTownIdentifier(townRoot[0])
+		if identifier != "" {
+			return fmt.Sprintf("%s%s-deacon", HQPrefix, identifier)
+		}
+	}
 	return HQPrefix + "deacon"
 }
 
 // WitnessSessionName returns the session name for a rig's Witness agent.
-func WitnessSessionName(rig string) string {
+// If townRoot is provided, includes town identifier to avoid collisions.
+func WitnessSessionName(rig string, townRoot ...string) string {
+	if len(townRoot) > 0 && townRoot[0] != "" {
+		identifier := getTownIdentifier(townRoot[0])
+		if identifier != "" {
+			return fmt.Sprintf("%s%s-%s-witness", Prefix, identifier, rig)
+		}
+	}
 	return fmt.Sprintf("%s%s-witness", Prefix, rig)
 }
 
 // RefinerySessionName returns the session name for a rig's Refinery agent.
-func RefinerySessionName(rig string) string {
+// If townRoot is provided, includes town identifier to avoid collisions.
+func RefinerySessionName(rig string, townRoot ...string) string {
+	if len(townRoot) > 0 && townRoot[0] != "" {
+		identifier := getTownIdentifier(townRoot[0])
+		if identifier != "" {
+			return fmt.Sprintf("%s%s-%s-refinery", Prefix, identifier, rig)
+		}
+	}
 	return fmt.Sprintf("%s%s-refinery", Prefix, rig)
 }
 
 // CrewSessionName returns the session name for a crew worker in a rig.
-func CrewSessionName(rig, name string) string {
+// If townRoot is provided, includes town identifier to avoid collisions.
+func CrewSessionName(rig, name string, townRoot ...string) string {
+	if len(townRoot) > 0 && townRoot[0] != "" {
+		identifier := getTownIdentifier(townRoot[0])
+		if identifier != "" {
+			return fmt.Sprintf("%s%s-%s-crew-%s", Prefix, identifier, rig, name)
+		}
+	}
 	return fmt.Sprintf("%s%s-crew-%s", Prefix, rig, name)
 }
 
 // PolecatSessionName returns the session name for a polecat in a rig.
-func PolecatSessionName(rig, name string) string {
+// If townRoot is provided, includes town identifier to avoid collisions.
+func PolecatSessionName(rig, name string, townRoot ...string) string {
+	if len(townRoot) > 0 && townRoot[0] != "" {
+		identifier := getTownIdentifier(townRoot[0])
+		if identifier != "" {
+			return fmt.Sprintf("%s%s-%s-%s", Prefix, identifier, rig, name)
+		}
+	}
 	return fmt.Sprintf("%s%s-%s", Prefix, rig, name)
 }
 

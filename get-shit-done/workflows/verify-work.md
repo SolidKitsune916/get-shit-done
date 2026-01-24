@@ -103,6 +103,34 @@ ls "$PHASE_DIR"/*-SUMMARY.md 2>/dev/null
 Read each SUMMARY.md to extract testable deliverables.
 </step>
 
+<step name="load_learnings">
+Load accumulated learnings to inform testing (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for UAT context:
+
+1. **What Doesn't Work → Prior test failures**
+   - Common failure patterns from previous UAT
+   - Example: "Edge cases in form validation often fail"
+
+2. **Technical Discoveries → Codebase behaviors**
+   - How features actually work in this codebase
+   - Example: "Auth requires cookie, not just token"
+
+3. **Phase Learnings → Prior UAT sessions**
+   - Check for entries about similar phases
+   - Example: "Comments phase had threading issues"
+
+**How to apply during testing:**
+- Prioritize testing areas that failed before
+- Reference known codebase behaviors when setting expectations
+- Flag issues that match prior failure patterns
+- Apply learnings to test case design
+</step>
+
 <step name="extract_tests">
 **Extract testable deliverables from SUMMARY.md:**
 
@@ -348,6 +376,43 @@ All tests passed. Ready to continue.
 ```
 </step>
 
+<step name="update_learnings">
+Document UAT discoveries in LEARNINGS.md:
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append UAT learnings
+fi
+```
+
+**What to document:**
+
+1. **Test Failures → Add to "What Doesn't Work"**
+   - Patterns that caused test failures
+   - Example: "Form submissions fail without proper validation"
+
+2. **Testing Approach → Add to "What Works" (if effective)**
+   - What test approach worked well
+   - Example: "Testing auth flows end-to-end catches edge cases"
+
+3. **Feature Behaviors → Add to "Technical Discoveries"**
+   - How features actually behave (vs. how they were planned)
+   - Example: "Comments load lazily, not on page load"
+
+4. **Phase Learning Entry → Add to "Phase Learnings"**
+
+```markdown
+### Phase N: {name} (UAT)
+- **Tests Passed:** {count} of {total}
+- **Issues Found:** {list of issues}
+- **Common Failure Pattern:** {if any}
+- **Test Coverage Gaps:** {areas not tested}
+```
+
+**Include in commit:**
+If `COMMIT_PLANNING_DOCS=true`, include `.planning/LEARNINGS.md` in the UAT commit.
+</step>
+
 <step name="diagnose_issues">
 **Diagnose root causes before planning fixes:**
 
@@ -507,12 +572,67 @@ Increment iteration_count
 
 Display: `Max iterations reached. {N} issues remain.`
 
-Offer options:
-1. Force proceed (execute despite issues)
-2. Provide guidance (user gives direction, retry)
-3. Abandon (exit, user runs /gsd:plan-phase manually)
+Use AskUserQuestion:
+- header: "Max Revisions"
+- question: "Revision loop exhausted after 3 iterations. {N} issues remain unresolved. How would you like to proceed?"
+- options:
+  1. "Force proceed" - Execute plans despite unresolved issues (risky)
+  2. "Provide guidance" - Give direction for one more revision attempt
+  3. "Abandon" - Exit and run /gsd:plan-phase manually later
 
-Wait for user response.
+**Handle each response:**
+
+**If "Force proceed":**
+- Log warning in STATE.md: `issues_deferred: [{list of unresolved issues}]`
+- Update phase status: `gaps_closure: forced`
+- Proceed to `present_ready` with warning banner:
+  ```
+  ⚠️ PROCEEDING WITH UNRESOLVED ISSUES
+  The following issues were not addressed:
+  {list of issues}
+
+  These may cause problems during execution.
+  ```
+
+**If "Provide guidance":**
+- Prompt for user guidance: "What direction should the planner take to address these issues?"
+- Reset iteration_count to 0 (fresh attempts with new context)
+- Update STATE.md: `revision_guidance: "{user guidance}"`
+- Re-spawn gsd-planner with user guidance appended to revision_context:
+  ```
+  **User guidance:** {user_guidance}
+  ```
+- Continue revision loop (now with 3 more attempts)
+
+**If "Abandon":**
+- Update STATE.md:
+  - phase status: `gaps_planned_incomplete`
+  - `abandoned_at: revision_loop`
+  - `remaining_issues: [{list}]`
+- Commit STATE.md if COMMIT_PLANNING_DOCS=true
+- Display recovery instructions:
+  ```
+  Phase left in incomplete state. To resume:
+
+  1. Review remaining issues in STATE.md
+  2. Run /gsd:plan-phase {phase} --gaps to re-plan fixes
+  3. Or manually create/edit PLAN.md files
+
+  Exiting verify-work.
+  ```
+- Exit workflow
+
+**STATE.md recovery fields:**
+If revision loop is interrupted or abandoned, STATE.md should contain:
+```yaml
+revision_state:
+  iteration: {count}
+  remaining_issues: [{list}]
+  last_checker_output: "{path to checker output}"
+  guidance_history: [{list of prior guidance if any}]
+```
+
+This allows `/gsd:resume-work` to detect and recover from interrupted revision loops.
 </step>
 
 <step name="present_ready">
@@ -592,5 +712,7 @@ Default to **major** if unclear. User can correct if needed.
 - [ ] If issues: gsd-planner creates fix plans (gap_closure mode)
 - [ ] If issues: gsd-plan-checker verifies fix plans
 - [ ] If issues: revision loop until plans pass (max 3 iterations)
+- [ ] If revision loop exhausted: user offered force/guide/abandon options
+- [ ] If abandoned: STATE.md updated with recovery fields
 - [ ] Ready for `/gsd:execute-phase --gaps-only` when complete
 </success_criteria>

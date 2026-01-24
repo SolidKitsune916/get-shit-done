@@ -439,7 +439,9 @@ func (m *Manager) setupSharedBeads(crewPath string) error {
 
 // SessionName returns the tmux session name for a crew member.
 func (m *Manager) SessionName(name string) string {
-	return fmt.Sprintf("gt-%s-crew-%s", m.rig.Name, name)
+	// Get town root (parent of rig path) for town-identified session names
+	townRoot := filepath.Dir(m.rig.Path)
+	return session.CrewSessionName(m.rig.Name, name, townRoot)
 }
 
 // Start creates and starts a tmux session for a crew member.

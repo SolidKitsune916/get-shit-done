@@ -73,6 +73,30 @@ var rigListCmd = &cobra.Command{
 	RunE:  runRigList,
 }
 
+var rigRegisterCmd = &cobra.Command{
+	Use:   "register <name>",
+	Short: "Register an existing rig directory with the town",
+	Long: `Register an existing rig directory that was created manually or restored from backup.
+
+This command:
+  - Verifies the directory exists and contains a valid git repository
+  - Auto-detects the git remote URL from the existing repo
+  - Derives a beads prefix from the rig name (or uses --prefix)
+  - Adds the entry to mayor/rigs.json
+
+Use this when:
+  - Recovering from corrupted rigs.json
+  - Manually cloning repos into the town structure
+  - Migrating rigs between towns
+
+Example:
+  gt rig register myrig
+  gt rig register myrig --prefix mp
+  gt rig register myrig --url git@github.com:user/repo.git`,
+	Args: cobra.ExactArgs(1),
+	RunE: runRigRegister,
+}
+
 var rigRemoveCmd = &cobra.Command{
 	Use:   "remove <name>",
 	Short: "Remove a rig from the registry (does not delete files)",
@@ -256,6 +280,9 @@ var (
 	rigAddPrefix       string
 	rigAddLocalRepo    string
 	rigAddBranch       string
+	rigRegisterPrefix  string
+	rigRegisterURL      string
+	rigRegisterForce    bool
 	rigResetHandoff    bool
 	rigResetMail       bool
 	rigResetStale      bool
@@ -275,6 +302,7 @@ func init() {
 	rigCmd.AddCommand(rigBootCmd)
 	rigCmd.AddCommand(rigListCmd)
 	rigCmd.AddCommand(rigRebootCmd)
+	rigCmd.AddCommand(rigRegisterCmd)
 	rigCmd.AddCommand(rigRemoveCmd)
 	rigCmd.AddCommand(rigResetCmd)
 	rigCmd.AddCommand(rigRestartCmd)
@@ -286,6 +314,10 @@ func init() {
 	rigAddCmd.Flags().StringVar(&rigAddPrefix, "prefix", "", "Beads issue prefix (default: derived from name)")
 	rigAddCmd.Flags().StringVar(&rigAddLocalRepo, "local-repo", "", "Local repo path to share git objects (optional)")
 	rigAddCmd.Flags().StringVar(&rigAddBranch, "branch", "", "Default branch name (default: auto-detected from remote)")
+
+	rigRegisterCmd.Flags().StringVar(&rigRegisterPrefix, "prefix", "", "Beads issue prefix (default: derived from name)")
+	rigRegisterCmd.Flags().StringVar(&rigRegisterURL, "url", "", "Git remote URL (default: auto-detect from existing repo)")
+	rigRegisterCmd.Flags().BoolVar(&rigRegisterForce, "force", false, "Register even if directory structure looks incomplete")
 
 	rigResetCmd.Flags().BoolVar(&rigResetHandoff, "handoff", false, "Clear handoff content")
 	rigResetCmd.Flags().BoolVar(&rigResetMail, "mail", false, "Clear stale mail messages")
@@ -485,6 +517,127 @@ func runRigList(cmd *cobra.Command, args []string) error {
 		}
 		fmt.Println()
 	}
+
+	return nil
+}
+
+func runRigRegister(cmd *cobra.Command, args []string) error {
+	name := args[0]
+
+	// Find workspace
+	townRoot, err := workspace.FindFromCwdOrError()
+	if err != nil {
+		return fmt.Errorf("not in a Gas Town workspace: %w", err)
+	}
+
+	rigPath := filepath.Join(townRoot, name)
+
+	// Verify directory exists
+	if _, err := os.Stat(rigPath); os.IsNotExist(err) {
+		return fmt.Errorf("rig directory does not exist: %s", rigPath)
+	}
+
+	// Verify it's a git repository (check for .git or git remote)
+	rigGit := git.NewGit(rigPath)
+	gitURL := rigRegisterURL
+	if gitURL == "" {
+		// Auto-detect git remote URL
+		remotes, err := rigGit.Remotes()
+		if err != nil {
+			return fmt.Errorf("failed to detect git remote: %w (use --url to specify)", err)
+		}
+		if len(remotes) == 0 {
+			return fmt.Errorf("no git remotes found (use --url to specify)")
+		}
+		// Use origin if available, otherwise first remote
+		remoteName := "origin"
+		foundOrigin := false
+		for _, r := range remotes {
+			if r == "origin" {
+				foundOrigin = true
+				break
+			}
+		}
+		if !foundOrigin && len(remotes) > 0 {
+			remoteName = remotes[0]
+		}
+		gitURL, err = rigGit.RemoteURL(remoteName)
+		if err != nil {
+			return fmt.Errorf("failed to get remote URL: %w (use --url to specify)", err)
+		}
+	}
+
+	// Derive beads prefix if not provided
+	prefix := rigRegisterPrefix
+	if prefix == "" {
+		// Derive from rig name (first few chars, lowercase)
+		prefix = strings.ToLower(name)
+		// Limit to reasonable length and sanitize
+		if len(prefix) > 10 {
+			prefix = prefix[:10]
+		}
+		// Remove any invalid characters
+		prefix = strings.Map(func(r rune) rune {
+			if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+				return r
+			}
+			return -1
+		}, prefix)
+		if prefix == "" {
+			prefix = "gt" // fallback
+		}
+	}
+
+	// Load rigs config
+	rigsPath := filepath.Join(townRoot, "mayor", "rigs.json")
+	rigsConfig, err := config.LoadRigsConfig(rigsPath)
+	if err != nil {
+		// Create new if doesn't exist
+		rigsConfig = &config.RigsConfig{
+			Version: 1,
+			Rigs:    make(map[string]config.RigEntry),
+		}
+	}
+
+	// Check if rig already registered
+	if _, exists := rigsConfig.Rigs[name]; exists {
+		return fmt.Errorf("rig %q is already registered in rigs.json", name)
+	}
+
+	// Validate directory structure (unless --force)
+	if !rigRegisterForce {
+		// Check for at least some expected structure
+		hasGit := false
+		if _, err := os.Stat(filepath.Join(rigPath, ".git")); err == nil {
+			hasGit = true
+		}
+		if !hasGit {
+			// Check if it's a git worktree or has git remotes
+			if gitURL == "" {
+				return fmt.Errorf("directory does not appear to be a git repository (use --force to register anyway)")
+			}
+		}
+	}
+
+	// Create rig entry
+	rigsConfig.Rigs[name] = config.RigEntry{
+		GitURL:   gitURL,
+		AddedAt:  time.Now().Format(time.RFC3339),
+		Beads: config.BeadsConfig{
+			Repo:   "",
+			Prefix: prefix,
+		},
+	}
+
+	// Save updated rigs config
+	if err := config.SaveRigsConfig(rigsPath, rigsConfig); err != nil {
+		return fmt.Errorf("saving rigs config: %w", err)
+	}
+
+	fmt.Printf("%s Registered rig %s\n", style.Success.Render("✓"), name)
+	fmt.Printf("  Directory: %s\n", rigPath)
+	fmt.Printf("  Git URL:   %s\n", gitURL)
+	fmt.Printf("  Prefix:    %s\n", prefix)
 
 	return nil
 }

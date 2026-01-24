@@ -840,7 +840,39 @@ ls .planning/debug/*.md 2>/dev/null | grep -v resolved
 - Prompt: "No active sessions. Describe the issue to start."
 
 **If no active sessions AND $ARGUMENTS:**
-- Continue to create_debug_file
+- Continue to load_learnings, then create_debug_file
+</step>
+
+<step name="load_learnings">
+Load accumulated learnings to inform debugging (Ralph Wiggum pattern):
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections for debug context:
+
+1. **What Doesn't Work → Known bug causes**
+   - Prior debugging sessions may have identified patterns
+   - Example: "Race conditions in async handlers" — check for async issues first
+
+2. **Technical Discoveries → Codebase knowledge**
+   - How components are wired
+   - Example: "Auth tokens stored in cookies, not localStorage"
+
+3. **Dependencies & Gotchas → Edge cases**
+   - Known integration issues
+   - Example: "Session must be initialized before token refresh"
+
+4. **Phase Learnings → Prior debug sessions**
+   - Check for entries tagged "DEBUGGING"
+   - Apply lessons from similar past issues
+
+**How to apply during investigation:**
+- Check known bug patterns first when forming hypotheses
+- Reference codebase knowledge when tracing code paths
+- Watch for documented gotchas during investigation
+- Avoid repeating debugging approaches that didn't work before
 </step>
 
 <step name="create_debug_file">
@@ -1008,6 +1040,46 @@ Root cause: {root_cause}"
 ```
 
 Report completion and offer next steps.
+</step>
+
+<step name="update_learnings">
+Document debugging discoveries in LEARNINGS.md:
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append debugging learnings
+fi
+```
+
+**What to document:**
+
+1. **Root Cause Pattern → Add to "What Doesn't Work"**
+   - The pattern that caused this bug
+   - Example: "Async handlers without proper error boundaries"
+
+2. **Investigation Approach → Add to "What Works"**
+   - What technique found the bug
+   - Example: "Binary search through git history for regressions"
+
+3. **Codebase Discovery → Add to "Technical Discoveries"**
+   - What you learned about how code is connected
+   - Example: "Auth state propagates through React context, not props"
+
+4. **Phase Learning Entry → Add to "Phase Learnings"**
+
+```markdown
+### Debugging: {slug}
+- **Root Cause:** {what was actually wrong}
+- **Investigation Path:** {what led to discovery}
+- **Fix Pattern:** {how it was resolved}
+- **Prevention:** {how to avoid in future}
+```
+
+5. **Prompt Tuning Signs → If debugging revealed systemic issues**
+   - Example: "Always check async error handling when debugging state issues"
+
+**Include in commit:**
+If `COMMIT_PLANNING_DOCS=true`, include `.planning/LEARNINGS.md` in the fix commit.
 </step>
 
 </execution_flow>

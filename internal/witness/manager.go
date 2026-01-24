@@ -45,8 +45,11 @@ func (m *Manager) IsRunning() (bool, error) {
 }
 
 // SessionName returns the tmux session name for this witness.
+// Uses town-identified session names to avoid collisions across multiple Gas Town installations.
 func (m *Manager) SessionName() string {
-	return fmt.Sprintf("gt-%s-witness", m.rig.Name)
+	// Get town root (parent of rig path)
+	townRoot := filepath.Dir(m.rig.Path)
+	return session.WitnessSessionName(m.rig.Name, townRoot)
 }
 
 // Status returns information about the witness session.

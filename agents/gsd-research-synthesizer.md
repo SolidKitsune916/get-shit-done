@@ -126,6 +126,45 @@ Use template: ~/.claude/get-shit-done/templates/research-project/SUMMARY.md
 
 Write to `.planning/research/SUMMARY.md`
 
+## Step 6.5: Update Learnings
+
+Document research synthesis discoveries in LEARNINGS.md:
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append research learnings
+fi
+```
+
+**What to document:**
+
+1. **Stack Decisions → Add to "Technical Discoveries"**
+   - Key technology choices and why
+   - Example: "Using Convex for real-time sync - eliminates need for WebSocket boilerplate"
+
+2. **Architecture Insights → Add to "Technical Discoveries"**
+   - Patterns that work well for this domain
+   - Example: "Optimistic UI updates essential for chat features"
+
+3. **Pitfalls → Add to "What Doesn't Work"**
+   - Domain-specific anti-patterns discovered
+   - Example: "Polling for real-time data causes mobile battery drain"
+
+4. **Research Entry → Add to "Phase Learnings"**
+
+```markdown
+### Project Research: {project_name}
+- **Domain:** {type of product}
+- **Stack Decision:** {core technology}
+- **Critical Pitfall:** {most important warning}
+- **Confidence:** {HIGH/MEDIUM/LOW}
+```
+
+**If LEARNINGS.md doesn't exist:** Create it with standard structure and add research findings.
+
+**Include in commit:**
+LEARNINGS.md will be committed along with research files in Step 7.
+
 ## Step 7: Commit All Research
 
 The 4 parallel researcher agents write files but do NOT commit. You commit everything together.
@@ -136,6 +175,7 @@ The 4 parallel researcher agents write files but do NOT commit. You commit every
 
 ```bash
 git add .planning/research/
+git add .planning/LEARNINGS.md 2>/dev/null  # May not exist yet
 git commit -m "docs: complete project research
 
 Files:
@@ -144,6 +184,7 @@ Files:
 - ARCHITECTURE.md
 - PITFALLS.md
 - SUMMARY.md
+- LEARNINGS.md (updated)
 
 Key findings:
 - Stack: [one-liner]
@@ -243,7 +284,8 @@ Synthesis is complete when:
 - [ ] Confidence assessed honestly
 - [ ] Gaps identified for later attention
 - [ ] SUMMARY.md follows template format
-- [ ] File committed to git
+- [ ] LEARNINGS.md updated with research discoveries
+- [ ] Files committed to git (including LEARNINGS.md)
 - [ ] Structured return provided to orchestrator
 
 Quality indicators:

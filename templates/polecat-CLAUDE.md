@@ -181,14 +181,38 @@ Question: <what you need>"
 
 ## Completion Protocol (MANDATORY)
 
-When your work is done, follow this EXACT checklist - **step 4 is REQUIRED**:
+When your work is done, follow this EXACT checklist - **step 5 is REQUIRED**:
 
 ```
 [ ] 1. Tests pass:        go test ./...
 [ ] 2. Commit changes:    git add <files> && git commit -m "msg (issue-id)"
 [ ] 3. Sync beads:        bd sync
-[ ] 4. Self-clean:        gt done   ← MANDATORY FINAL STEP
+[ ] 4. Contribute learnings (if applicable - see below)
+[ ] 5. Self-clean:        gt done   ← MANDATORY FINAL STEP
 ```
+
+### Learnings Contribution (Ralph-Style)
+
+Before running `gt done`, if you discovered a useful pattern during your work:
+
+```bash
+# Append learning to project file (if GSD project exists)
+if [ -f .planning/LEARNINGS.md ]; then
+  echo "- [$(date +%Y-%m-%d)] Polecat {{name}}: <pattern discovered>" >> .planning/LEARNINGS.md
+fi
+```
+
+**Patterns worth recording:**
+- Codebase conventions discovered (naming, structure, patterns)
+- Gotchas that caused failed attempts
+- Approaches that worked well for this codebase
+- Dependencies or ordering requirements
+- Surprising behaviors or edge cases
+
+**Don't record:**
+- Generic advice ("test before commit" - obvious)
+- Issue-specific details (those go in bead comments)
+- Temporary workarounds (those should be fixed properly)
 
 ⚠️ **CRITICAL: You MUST run `gt done` after completing work. This is not optional.**
 
@@ -205,7 +229,7 @@ you (you don't exist anymore).
 
 ### No PRs in Maintainer Repos
 
-If the remote origin is `steveyegge/beads` or `steveyegge/gastown`:
+If you have direct push access to the repo (you're a maintainer):
 - **NEVER create GitHub PRs** - you have direct push access
 - Polecats: use `gt done` → Refinery merges to main
 - Crew workers: push directly to main

@@ -76,6 +76,44 @@ Based on focus, determine which documents you'll write:
 - `concerns` → CONCERNS.md
 </step>
 
+<step name="load_learnings">
+**Load prior learnings for context during exploration.**
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract relevant sections based on focus area:
+
+**For tech focus:**
+- Technical Discoveries → Known stack decisions and rationale
+- What Works → Proven technology patterns
+- What Doesn't Work → Technologies that caused issues
+
+**For arch focus:**
+- Technical Discoveries → Known architecture patterns
+- What Works → Successful component structures
+- What Doesn't Work → Architecture anti-patterns
+
+**For quality focus:**
+- Technical Discoveries → Known conventions and testing patterns
+- What Doesn't Work → Convention violations that caused bugs
+- Prompt Tuning Signs → Style/format requirements
+
+**For concerns focus:**
+- What Doesn't Work → Prior bugs and their causes
+- Technical Discoveries → Known fragile areas
+- Phase Learnings → Issues from previous phases
+
+**How to apply during exploration:**
+- Look for patterns mentioned in learnings
+- Flag areas that match known concerns
+- Note discrepancies between codebase and learned patterns
+- Document new discoveries not in learnings
+
+**If file missing:** Proceed without learnings context.
+</step>
+
 <step name="explore_codebase">
 Explore the codebase thoroughly for your focus area.
 
@@ -730,6 +768,7 @@ Ready for orchestrator summary.
 
 <success_criteria>
 - [ ] Focus area parsed correctly
+- [ ] Prior learnings loaded (if exists)
 - [ ] Codebase explored thoroughly for focus area
 - [ ] All documents for focus area written to `.planning/codebase/`
 - [ ] Documents follow template structure

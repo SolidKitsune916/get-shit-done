@@ -779,11 +779,37 @@ func (e *Engineer) IsBeadOpen(beadID string) (bool, error) {
 // Sorted by priority (highest first).
 //
 // This queries beads for merge-request wisps.
+// Queries both rig beads and town beads to find HQ-prefixed MRs.
 func (e *Engineer) ListReadyMRs() ([]*MRInfo, error) {
-	// Query beads for ready merge-request issues
+	// Query beads for ready merge-request issues from rig beads
 	issues, err := e.beads.ReadyWithType("merge-request")
 	if err != nil {
 		return nil, fmt.Errorf("querying beads for merge-requests: %w", err)
+	}
+
+	// Also query town beads for HQ-prefixed MRs
+	// Town-level MRs (hq-*) are stored in the town's .beads/ directory
+	townRoot := findTownRoot(e.workDir)
+	if townRoot != "" {
+		townBeadsPath := beads.GetTownBeadsPath(townRoot)
+		rigBeadsPath := beads.ResolveBeadsDir(e.workDir)
+		if townBeadsPath != "" && townBeadsPath != rigBeadsPath {
+			townBeads := beads.New(townRoot)
+			townIssues, err := townBeads.ReadyWithType("merge-request")
+			if err == nil {
+				// Add town-level MRs, avoiding duplicates
+				seen := make(map[string]bool)
+				for _, issue := range issues {
+					seen[issue.ID] = true
+				}
+				for _, issue := range townIssues {
+					if !seen[issue.ID] {
+						issues = append(issues, issue)
+					}
+				}
+			}
+			// Ignore errors from town beads - rig beads is primary
+		}
 	}
 
 	// Convert beads issues to MRInfo

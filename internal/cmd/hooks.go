@@ -148,6 +148,12 @@ func discoverHooks(townRoot string) ([]HookInfo, error) {
 			}
 		}
 
+		// Crew-level settings (inherited by all crew members)
+		locations = append(locations, struct {
+			path  string
+			agent string
+		}{filepath.Join(rigPath, "crew", ".claude", "settings.json"), fmt.Sprintf("%s/crew", rigName)})
+
 		// Crew members
 		crewDir := filepath.Join(rigPath, "crew")
 		if crew, err := os.ReadDir(crewDir); err == nil {

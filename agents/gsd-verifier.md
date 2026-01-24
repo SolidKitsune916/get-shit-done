@@ -69,6 +69,37 @@ grep -E "^| ${PHASE_NUM}" .planning/REQUIREMENTS.md 2>/dev/null
 
 Extract phase goal from ROADMAP.md. This is the outcome to verify, not the tasks.
 
+## Step 1.5: Load Learnings Context (Initial Mode Only)
+
+Check for accumulated learnings from previous iterations:
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+If exists, extract and apply these sections:
+
+**1. Technical Discoveries → Codebase Conventions**
+- "Codebase Patterns" inform expected conventions
+- Use these to validate artifacts follow established patterns
+- Example: If learnings say "API routes at src/app/api", verify new routes are there
+
+**2. What Doesn't Work → Known Anti-patterns**
+- Look for these anti-patterns during verification
+- Flag them as gaps if found in new code
+- Example: "Skipping error handling causes issues" → verify error handling exists
+
+**3. Phase Learnings → Prior Verification Wisdom**
+- Check for entries about similar phases or subsystems
+- Learn from previous verification failures on related work
+- Apply known gotchas when checking wiring
+
+**How to apply:**
+- Reference codebase conventions when validating artifacts
+- Check for known anti-patterns during artifact inspection
+- Use prior learnings to inform "what to look for" in verification
+- Avoid false positives for documented gotchas
+
 ## Step 2: Establish Must-Haves (Initial Mode Only)
 
 Determine what must be verified. In re-verification mode, must-haves come from Step 0.
@@ -530,6 +561,44 @@ gaps:
 The planner (`/gsd:plan-phase --gaps`) reads this gap analysis and creates appropriate plans.
 
 **Group related gaps by concern** when possible — if multiple truths fail because of the same root cause (e.g., "Chat component is a stub"), note this in the reason to help the planner create focused plans.
+
+## Step 11: Update Learnings (All Modes)
+
+After verification completes, document discoveries for future iterations:
+
+```bash
+# Check if learnings file exists
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append verification learnings
+fi
+```
+
+**What to document:**
+
+1. **Anti-patterns Discovered** → Add to "What Doesn't Work"
+   - Patterns found in code that caused verification failures
+   - Example: "Stub implementations that return hardcoded data"
+
+2. **Wiring Patterns** → Add to "Technical Discoveries"
+   - How components are connected in this codebase
+   - Example: "API routes use middleware at src/middleware.ts"
+
+3. **Phase-Specific Learning** → Add to "Phase Learnings"
+   - Append entry for this phase with verification insights:
+
+```markdown
+### Phase N: {name} (VERIFICATION)
+- **Gaps Found:** {list of truths that failed}
+- **Root Causes:** {common issues across gaps}
+- **Wiring Issues:** {disconnected components found}
+- **Recommendation:** {what future plans should include}
+```
+
+4. **Prompt Tuning Signs** → If verification revealed systemic issues
+   - Example: "Always verify API connections, not just file existence"
+
+**Commit with VERIFICATION.md:**
+Include `.planning/LEARNINGS.md` in the verification commit if updated.
 
 </verification_process>
 

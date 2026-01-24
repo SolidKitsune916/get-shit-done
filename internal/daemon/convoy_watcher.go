@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -87,6 +88,7 @@ func (w *ConvoyWatcher) run() {
 func (w *ConvoyWatcher) watchActivity() error {
 	cmd := exec.CommandContext(w.ctx, "bd", "activity", "--follow", "--town", "--json")
 	cmd.Dir = w.townRoot
+	cmd.Env = os.Environ()
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -224,6 +226,7 @@ func (w *ConvoyWatcher) checkConvoyCompletion(convoyID string) {
 
 	checkCmd := exec.Command("gt", "convoy", "check", convoyID)
 	checkCmd.Dir = w.townRoot
+	checkCmd.Env = os.Environ()
 	var checkStdout, checkStderr bytes.Buffer
 	checkCmd.Stdout = &checkStdout
 	checkCmd.Stderr = &checkStderr

@@ -68,6 +68,41 @@ git check-ignore -q .planning 2>/dev/null && COMMIT_PLANNING_DOCS=false
 Store `COMMIT_PLANNING_DOCS` for use in git operations.
 </step>
 
+<step name="load_learnings">
+**Load accumulated learnings for injection into subagent prompts.**
+
+```bash
+cat .planning/LEARNINGS.md 2>/dev/null
+```
+
+**If file exists:** Extract key sections for injection:
+
+1. **Prompt Tuning Signs** - Direct instructions for better prompting
+2. **What Works** - Proven patterns to follow
+3. **What Doesn't Work** - Patterns to avoid
+4. **Technical Discoveries** - Codebase-specific knowledge
+
+**Build LEARNINGS_CONTEXT for injection:**
+
+```
+--- LEARNINGS FROM PRIOR ITERATIONS ---
+
+[Prompt Tuning Signs section if present]
+
+[What Works section if present - abbreviated to key patterns]
+
+[What Doesn't Work section if present - abbreviated to key patterns]
+
+[Technical Discoveries section if present - abbreviated to key findings]
+
+--- END LEARNINGS ---
+```
+
+**If file missing:** Set `LEARNINGS_CONTEXT=""` (empty - no learnings yet).
+
+Store `LEARNINGS_CONTEXT` for injection into subagent prompts in parse_segments step.
+</step>
+
 <step name="identify_plan">
 Find the next plan to execute:
 - Check roadmap for "In progress" phase
@@ -245,6 +280,10 @@ No segmentation benefit - execute entirely in main
 
    Follow all deviation rules and authentication gate protocols from the plan.
 
+   {If LEARNINGS_CONTEXT is not empty, inject:}
+
+   $LEARNINGS_CONTEXT
+
    When complete, report: plan name, tasks completed, SUMMARY path, commit hash."
 
 3. After Task tool returns with agent_id:
@@ -404,6 +443,10 @@ For Pattern A (fully autonomous) and Pattern C (decision-dependent), skip this s
       - Track deviations for later Summary
       - DO NOT create SUMMARY.md (will be created after all segments complete)
       - DO NOT commit (will be done after all segments complete)
+
+      {If LEARNINGS_CONTEXT is not empty, inject:}
+
+      $LEARNINGS_CONTEXT
 
       **Report back:**
       - Tasks completed
@@ -1497,6 +1540,45 @@ Create `{phase}-{plan}-SUMMARY.md` as specified in the prompt's `<output>` secti
 Use ~/.claude/get-shit-done/templates/summary.md for structure.
 
 **File location:** `.planning/phases/XX-name/{phase}-{plan}-SUMMARY.md`
+</step>
+
+<step name="update_learnings">
+**Update LEARNINGS.md with execution discoveries.**
+
+```bash
+if [ -f .planning/LEARNINGS.md ]; then
+  # Append execution learnings
+fi
+```
+
+**What to document:**
+
+1. **Deviations → Add to "What Doesn't Work" or "Technical Discoveries"**
+   - If deviation was a bug fix: Add pattern to "What Doesn't Work"
+   - If deviation revealed codebase behavior: Add to "Technical Discoveries"
+   - Example: "Missing dependency arrays in useEffect cause stale closures"
+
+2. **Blocked Issues → Add to "What Doesn't Work"**
+   - Any issues that blocked execution
+   - Example: "API routes require explicit CORS headers for client fetches"
+
+3. **Successful Patterns → Add to "What Works"**
+   - Approaches that worked well during execution
+   - Example: "TDD approach caught edge cases early"
+
+4. **Phase Learning Entry → Add to "Phase Learnings"**
+
+```markdown
+### Phase N Plan M: {name} (EXECUTION)
+- **Tasks Completed:** {count} of {total}
+- **Deviations:** {count} ({brief list})
+- **Duration:** {time}
+- **Key Discovery:** {most important finding}
+```
+
+**Include in commit:**
+If `COMMIT_PLANNING_DOCS=true`, `.planning/LEARNINGS.md` will be included in the metadata commit.
+</step>
 
 **Frontmatter population:**
 
@@ -1702,6 +1784,7 @@ If `COMMIT_PLANNING_DOCS=true` (default):
 ```bash
 git add .planning/phases/XX-name/{phase}-{plan}-SUMMARY.md
 git add .planning/STATE.md
+git add .planning/LEARNINGS.md 2>/dev/null  # May not exist yet
 ```
 
 **2. Stage roadmap:**
@@ -2006,10 +2089,13 @@ All {Y} plans finished.
 
 <success_criteria>
 
+- LEARNINGS.md loaded at start (if exists)
+- Learnings injected into subagent prompts
 - All tasks from PLAN.md completed
 - All verifications pass
 - USER-SETUP.md generated if user_setup in frontmatter
 - SUMMARY.md created with substantive content
+- LEARNINGS.md updated with execution discoveries
 - STATE.md updated (position, decisions, issues, session)
 - ROADMAP.md updated
 - If codebase map exists: map updated with execution changes (or skipped if no significant changes)
