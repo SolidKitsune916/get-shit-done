@@ -621,9 +621,9 @@ func runRigRegister(cmd *cobra.Command, args []string) error {
 
 	// Create rig entry
 	rigsConfig.Rigs[name] = config.RigEntry{
-		GitURL:   gitURL,
-		AddedAt:  time.Now().Format(time.RFC3339),
-		Beads: config.BeadsConfig{
+		GitURL:  gitURL,
+		AddedAt: time.Now(),
+		BeadsConfig: &config.BeadsConfig{
 			Repo:   "",
 			Prefix: prefix,
 		},
